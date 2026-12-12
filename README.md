@@ -1,5 +1,7 @@
 # Standalone Workbench
 
+**日本語** · [English](README.en.md)
+
 Python で独立した処理を作り、GUI・CLI・MCP から同じ操作を呼び出すためのひな形である。単独で起動できる初回案内と、二つの処理が Publish/Subscribe 方式で結果を受け渡す例を含む。
 
 ## 初回起動
@@ -38,7 +40,7 @@ bash bin/pipe.sh start
 - [counter](app/units/counter.json) では「購読した結果」に届いた本文を「入力欄に反映」で読み込み、「実行」で集計する。結果を `document.counted` に発行する。
 - editor 側の「購読した結果」に集計値が表示される。受信しただけでは処理を実行しない。
 
-同じ操作を CLI から実行できる。引数のない操作名は各定義の先頭の操作を指す。受信は非同期なので、反映前なら `inbox` を再度読む。
+同じ操作を CLI から実行できる。`unit` を指定して `run` の後の操作名を省略すると、その定義の先頭の操作を実行する。受信は非同期なので、反映前なら `inbox` を再度読む。
 
 ```powershell
 .\bin\pipe.ps1 unit editor discover
