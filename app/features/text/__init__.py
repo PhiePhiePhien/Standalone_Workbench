@@ -1,0 +1,1 @@
+"""Small, replaceable example feature."""

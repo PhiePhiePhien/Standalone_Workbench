@@ -1,0 +1,7 @@
+{
+  "title": "文字数の集計",
+  "features": ["text"],
+  "operations": ["text.stats"],
+  "publish": {"text.stats": "document.counted"},
+  "subscribe": {"editor": ["document.converted"]}
+}

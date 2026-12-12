@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Workbench | 操作案内</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/ui.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <strong lang="en"><span class="mark">W</span>Workbench</strong>
+  <span id="status" role="status">接続中</span>
+  <label class="session">共有先 <input id="session" value="default" maxlength="64" spellcheck="false"></label>
+  <button id="debug">診断</button>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <div><p class="label">GETTING STARTED</p>
+    <h1>はじめての操作</h1></div>
+    <button id="help">CLI・MCP の使い方</button>
+  </div>
+  <ol id="welcome">
+    <li><b>入力例を試す</b>本文を変えて「実行」を押します。</li>
+    <li><b>入力を共有する</b>「入力を保存」で CLI と MCP から同じ入力を使えます。</li>
+    <li><b>結果を調べる</b>「履歴」で過去の結果を、「診断」で不具合の調べ方を確認できます。</li>
+  </ol>
+  <section id="subscription" class="card" hidden>
+    <div class="head"><h2>購読した結果</h2><span id="topics"></span></div>
+    <div id="inbox" aria-live="polite">受信を待っています。単独でも実行できます。</div>
+  </section>
+  <section id="notice" role="alert" hidden></section>
+  <div class="columns">
+    <section class="card">
+      <div class="head"><h2>操作と入力</h2><button class="link" id="reset">入力例に戻す</button></div>
+      <label for="op">操作</label><select id="op" aria-label="操作"></select>
+      <p id="description"></p>
+      <div id="fields"></div>
+      <div class="row"><button class="primary" id="run">実行</button><button id="save">入力を保存</button>
+        <button id="invalid" class="link">入力不備を試す</button></div>
+    </section>
+    <section class="card">
+      <div class="head"><h2 id="heading">実行結果</h2>
+        <button class="link" id="history">履歴</button><button class="link" id="draft">保存した入力を読む</button></div>
+      <div id="result" aria-live="polite">実行すると、ここに結果と次の操作が表示されます。</div>
+    </section>
+  </div>
+  <footer>Standalone Workbench &nbsp; / &nbsp; GUI · CLI · MCP</footer>
+</main>
+</body>
+</html>

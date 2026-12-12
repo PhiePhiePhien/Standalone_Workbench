@@ -1,0 +1,13 @@
+# Flat YAML. One pinned URL and SHA-256 per platform.
+macos-arm64-url: https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.12.16%2B20261211-aarch64-apple-darwin-install_only.tar.gz
+macos-arm64-sha256: d23c2f686408b109ed02e3ad3aa23cbd7dcc2da2cc98b52a7992f1b368a74d97
+windows-arm64-url: https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.12.16%2B20261211-aarch64-pc-windows-msvc-install_only.tar.gz
+windows-arm64-sha256: 4b3ad08eb81c6a92a6f2311f2acaf9c38f00e2c73c87c7985c4a42d6062bfc2c
+linux-arm64-url: https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.12.16%2B20261211-aarch64-unknown-linux-gnu-install_only.tar.gz
+linux-arm64-sha256: 8a128b065cf47c8bc1a1d2174b590e5a0243f0d9fb70387b006d78129f4934a1
+macos-x64-url: https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.12.16%2B20261211-x86_64-apple-darwin-install_only.tar.gz
+macos-x64-sha256: d642d077d284f2cb95c9ddef23f186257f3383ea6a8d249c54cb4129f6f0a88e
+windows-x64-url: https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.12.16%2B20261211-x86_64-pc-windows-msvc-install_only.tar.gz
+windows-x64-sha256: f9dad5bbd14035202bf9598e2032ac15d3036b6ab3e1acaaa13d3f9986168b82
+linux-x64-url: https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.12.16%2B20261211-x86_64-unknown-linux-gnu-install_only.tar.gz
+linux-x64-sha256: cd959f38722c05b785b263c2514ef9fae32ee0f216de415986e673d6af73dda7

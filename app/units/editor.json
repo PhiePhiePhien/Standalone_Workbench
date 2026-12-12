@@ -1,0 +1,7 @@
+{
+  "title": "文章の変換",
+  "features": ["text"],
+  "operations": ["text.convert"],
+  "publish": {"text.convert": "document.converted"},
+  "subscribe": {"counter": ["document.counted"]}
+}

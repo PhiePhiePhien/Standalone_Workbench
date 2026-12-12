@@ -1,0 +1,11 @@
+{
+  "start": {
+    "title": "はじめての操作",
+    "description": "本文を変えて実行すると、入力と次の操作が表示されます。bug を選ぶと、実行中に例外が起きたときの表示を試せます。",
+    "example": {"text": "Hello, Workbench!", "scenario": "normal"},
+    "properties": {
+      "text": {"title": "本文", "type": "string", "minLength": 1, "maxLength": 500},
+      "scenario": {"title": "実行例", "type": "string", "enum": ["normal", "bug"], "default": "normal"}
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "run": {
+    "title": "試験", "shortcut": true, "preserve_draft": true,
+    "description": "welcome は初回案内、fast は入力と実行、integration はさらに入口間の連携、quality は構成と取得先、full は全件を調べます。試験には一時領域を使います。",
+    "example": {"suite": "welcome"},
+    "properties": {
+      "suite": {"title": "試験範囲", "type": "string", "enum": ["welcome", "fast", "integration", "quality", "full"], "default": "welcome"}
+    }
+  }
+}

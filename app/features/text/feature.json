@@ -1,0 +1,19 @@
+{
+  "stats": {
+    "example": {"text": "Hello 世界"},
+    "title": "文字数と行数",
+    "description": "空白と改行を含む文字数、行数、UTF-8 での長さを返す。",
+    "properties": {
+      "text": {"title": "本文", "type": "string", "maxLength": 4000}
+    }
+  },
+  "convert": {
+    "example": {"text": "Hello 世界", "mode": "upper"},
+    "title": "大文字と小文字の変換",
+    "description": "本文の英字などを大文字、または小文字に変換する。",
+    "properties": {
+      "text": {"title": "本文", "type": "string", "maxLength": 4000},
+      "mode": {"title": "変換方法", "type": "string", "enum": ["upper", "lower"], "default": "upper"}
+    }
+  }
+}
