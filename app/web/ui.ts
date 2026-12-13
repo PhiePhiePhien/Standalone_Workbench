@@ -29,7 +29,8 @@ const session = () => $("session").value;
 const operation = () => $("op").value;
 const add = <K extends keyof HTMLElementTagNameMap>(tag: K, text: string, parent = $("result")) => {
   const el = document.createElement(tag);
-  el.textContent = text;
+  if (english.has(text)) setLabel(el, text);
+  else el.textContent = text;
   parent.append(el);
   return el;
 };
@@ -50,11 +51,11 @@ async function api<A extends keyof Replies>(action: A, extra: object = {}): Prom
 
 function showError(error: unknown) {
   $("notice").hidden = false;
-  $("notice").textContent = error instanceof Error ? error.message : String(error);
+  setLabel($("notice"), error instanceof Error ? error.message : String(error));
 }
 function panel(title: string) {
   viewingHistory = title === "履歴";
-  $("heading").textContent = title;
+  setLabel($("heading"), title);
   $("result").replaceChildren();
 }
 function render(result: Result) {
@@ -62,12 +63,16 @@ function render(result: Result) {
   if (result.command_id) add("code", result.source + " · " + result.command_id);
   if (result.error) {
     const e = result.error;
-    add("p", e.code + " — " + e.message).className = "error";
+    const message = add("p", "");
+    message.className = "error";
+    setLabel(message, e.code + " — " + e.message, e.code + " — " + translate(e.message));
     if (e.file) add("code", e.exception + " · " + e.file + ":" + e.line + " · " + e.function);
     if (e.hint) add("p", e.hint);
     if (e.example) add("pre", json(e.example));
   }
-  if (result.output !== undefined || result.draft) add("pre", json(result.output ?? result.draft));
+  if (result.output !== undefined || result.draft) {
+    showOutput(add("pre", ""), result);
+  }
   for (const next of result.summary?.agent_guidance?.next_actions || []) {
     add("p", next.label);
     add("code", prefix + next.cli + "\nMCP  " + next.mcp_tool + " " + JSON.stringify(next.request));
@@ -76,7 +81,7 @@ function render(result: Result) {
 function form(values = entries[operation()].example) {
   $("fields").replaceChildren();
   const item = entries[operation()];
-  $("description").textContent = item.description;
+  setLabel($("description"), item.description);
   for (const [name, field] of Object.entries(item.inputSchema.properties)) {
     const label = add("label", field.title || name, $("fields"));
     const el = add(field.enum || field.type === "boolean" ? "select" :
@@ -99,8 +104,9 @@ function showHistory() {
   panel("履歴");
   if (!state.history.length) add("p", "まだ実行していません。");
   for (const item of state.history) {
-    const button = add("button", item.source + " · " + item.operation + " · " +
-      (item.error?.code || "完了") + " · " + item.command_id.slice(0, 8));
+    const button = add("button", "");
+    const title = (status: string) => [item.source, item.operation, status, item.command_id.slice(0, 8)].join(" · ");
+    setLabel(button, title(item.error?.code || "完了"), title(item.error?.code || "Done"));
     button.onclick = () => render(item);
   }
 }
@@ -119,7 +125,7 @@ async function refresh(initial = false) {
     $("op").value = state.draft.operation;
     form(state.draft.props);
   }
-  $("status").textContent = "● 接続済み";
+  setLabel($("status"), "● 接続済み");
   if (!$("subscription").hidden) {
     const {events} = await api("inbox");
     if (session() !== selected || received === json(events)) return;
@@ -175,14 +181,18 @@ async function boot() {
   entries = config.catalog;
   if (config.name) {
     prefix += "unit " + config.name + " ";
-    document.title = config.unit.title + " | Workbench";
-    element("h1").textContent = config.unit.title;
+    setLabel(element("title"), config.unit.title + " | Workbench", translate(config.unit.title) + " | Workbench");
+    setLabel(element("h1"), config.unit.title);
     element(".label").textContent = "UNIT / " + config.name;
     $("welcome").hidden = true;
     $("subscription").hidden = false;
     $("topics").textContent = Object.values(config.unit.subscribe).flat().join(" · ");
   }
-  for (const [id, op] of Object.entries(entries)) $("op").add(new Option(op.title + "  /  " + id, id));
+  for (const [id, op] of Object.entries(entries)) {
+    const option = new Option("", id);
+    setLabel(option, op.title + "  /  " + id, translate(op.title) + "  /  " + id);
+    $("op").add(option);
+  }
   form();
   on("op", () => form(), "change");
   on("reset", () => form());
@@ -206,7 +216,12 @@ async function boot() {
     panel("診断");
     add("code", prefix + "debug " + operation());
     for (const note of report.notes) add("p", note);
-    add("pre", json(report));
+    const translated = JSON.stringify(report, (key, value) => {
+      if (key === "notes") return report.notes.map(translate);
+      if (key === "title" || key === "description") return translate(value);
+      return value;
+    }, 2);
+    setLabel(add("pre", ""), json(report), translated);
   });
   for (const [id, entry] of Object.entries(entries)) {
     if (!entry.shortcut) continue;
@@ -225,6 +240,6 @@ async function boot() {
   });
   await refresh(true);
   document.body.dataset.ready = "true";
-  setInterval(() => refresh().catch(() => { $("status").textContent = "接続切れ"; }), 2000);
+  setInterval(() => refresh().catch(() => { setLabel($("status"), "接続切れ"); }), 2000);
 }
 boot().catch(showError);

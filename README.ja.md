@@ -26,7 +26,7 @@ AI が実装を書き進める速さに人の確認が追いつかないと、�
 
 AI が一つの作業のために端末の既存環境を変更すると、それまで動いていた別の処理が動かなくなることがある。例えば、AI が共有の Python 環境で依存先の版を更新すると、旧版を必要とする処理に影響が及ぶ。そこで、Workbench 専用の Python や Node.js を `runtime/` 以下に用意し、端末全体の実行環境を変更せずに使えるようにした。
 
-直接取得する配布物の URL と SHA-256 は [runtime.yaml](runtime.yaml) にまとめ、通信には共通の proxy 設定を使う。Git や FFmpeg などは必要になった時点で Pixi が取得する。経路は起動元を基準に決めるので、同じ OS と CPU 構成なら、用意した実行環境を作業場所と一緒に移せる。
+直接取得する配布物の URL と SHA-256 は [runtime.yaml](runtime.yaml) にまとめ、通信には共通の proxy 設定を使う。Git や FFmpeg などは、初めて使うときに個別に取得する。経路は起動元を基準に決めるので、同じ OS と CPU 構成なら、用意した実行環境を作業場所と一緒に移せる。
 
 ## 初回起動
 
@@ -46,6 +46,8 @@ bash bin/pipe.sh start
 
 GUI の起動時には専用の Node.js と TypeScript も用意する。[ui.ts](app/web/ui.ts) に厳密な型検査を行い、画面表示用の JavaScript を `runtime/web/` に生成する。実装や設定に変更がなければ生成済みのものを再利用する。端末への Python、pip、Node.js、TypeScript の事前導入は不要である。
 
+初回の表示言語は英語である。画面上部の「日本語」を選ぶと、以下の表記に切り替わる。
+
 1. 「はじめての操作」で本文を変更して「実行」を押す。応答には入力、結果、実行を識別する `command_id`、次に使える操作が含まれる。
 2. 「入力を保存」を押し、別の入口から `cli active` または MCP の `workbench.active` を実行する。同じ共有先の GUI に結果が表示される。
 3. 「入力不備を試す」で、保存済みの入力を変えずに検査結果を確認する。実行例を `bug` にして実行すると、例外の種類と発生箇所を確認できる。通常の例は `normal` である。
@@ -63,7 +65,11 @@ Windows では `bin\pipe.cmd` が `bin\lib\pipe.ps1` を呼び出す。macOS と
 .\bin\pipe.cmd tool npm --version
 .\bin\pipe.cmd tool tsc --project app/web --noEmit
 .\bin\pipe.cmd tool uv --version
-.\bin\pipe.cmd tool pixi --version
+.\bin\pipe.cmd tool git --version
+.\bin\pipe.cmd tool cmake --version
+.\bin\pipe.cmd tool ninja --version
+.\bin\pipe.cmd tool pkg-config --version
+.\bin\pipe.cmd tool ffmpeg -version
 .\bin\pipe.cmd tool rg --version
 ```
 
@@ -75,12 +81,14 @@ Windows では `bin\pipe.cmd` が `bin\lib\pipe.ps1` を呼び出す。macOS と
 | `node`, `npm`, `npx` | [Node.js 22.23.1](https://nodejs.org/download/release/v22.23.1/) |
 | `tsc` | [TypeScript 5.9.3](https://www.npmjs.com/package/typescript/v/5.9.3) |
 | `uv`, `uvx` | [astral-sh/uv 0.13.5](https://github.com/astral-sh/uv/releases/tag/0.13.5) |
-| `pixi` | [prefix-dev/pixi 0.84.2](https://github.com/prefix-dev/pixi/releases/tag/v0.84.2) |
-| `git`, `cmake`, `ninja`, `rg`, `pkg-config`, `ffmpeg` | [conda-forge](https://conda.anaconda.org/conda-forge/) （Pixi 経由） |
+| `git` | [MinGit 2.56.1.2](https://github.com/git-for-windows/git/releases/tag/v2.56.1.windows.2) (Windows) · [dugite-native 2.56.1](https://github.com/desktop/dugite-native/releases/tag/v2.56.1) (Linux, macOS) |
+| `cmake` | [CMake 4.5.1](https://github.com/Kitware/CMake/releases/tag/v4.5.1) |
+| `ninja` | [Ninja 1.13.2](https://github.com/ninja-build/ninja/releases/tag/v1.13.2) (Windows, macOS) · [Ninja_jll 1.13.2](https://github.com/JuliaBinaryWrappers/Ninja_jll.jl/releases/tag/Ninja-v1.13.2%2B0) (Linux) |
+| `rg` | [ripgrep 16.0.0](https://github.com/BurntSushi/ripgrep/releases/tag/16.0.0) |
+| `pkg-config` | [JuliaBinaryWrappers/pkgconf_jll.jl (pkgconf-v3.0.0)](https://github.com/JuliaBinaryWrappers/pkgconf_jll.jl/releases/tag/pkgconf-v3.0.0) · Windows ARM64 [MSYS2 pkgconf 3.0.9-1](https://repo.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-pkgconf-1~3.0.9-1-any.pkg.tar.zst) |
+| `ffmpeg` | [binmgr/ffmpeg v9.1](https://github.com/binmgr/ffmpeg/releases/tag/v9.1) |
 
-Pixi 経由の道具は個別に取得する。`rg` の配布名は `ripgrep` である。
-
-Node.js、TypeScript、uv、Pixi の取得先と SHA-256 は [runtime.yaml](runtime.yaml) にまとめてある。初回に指定した道具の配布物を照合して `runtime/tools/` に展開し、以後は同じ版を再利用する。Pixi 経由の道具は初回に依存関係を解決するため、取得時期と OS により版や提供状況が異なる。保存先は `runtime/cache/` 以下である。起動時に使う経路はこの保存先からの相対経路で記録する。移動後も、準備済みの道具は配布元に接続せずに起動できる。通信には Workbench と同じ `proxy.yaml` の設定を使う。
+[runtime.yaml](runtime.yaml) に各配布物の URL と SHA-256 を記載している。例えば、`tool rg` で取得するのは ripgrep だけである。取得後に SHA-256 を照合して `runtime/tools/` 以下に配置し、移動後も取得済みのものを再利用する。通信には Workbench と同じ `proxy.yaml` の設定を使う。`tsc` は専用の Node.js も使用する。Windows ARM64 で pkg-config を展開するには Zstandard 対応の `tar.exe` が必要である。
 
 ## 独立した二つの GUI と CLI
 
@@ -164,7 +172,7 @@ Windows では `.\bin\pipe.cmd test` からも同じ試験を実行できる。m
 
 | 範囲 | 内容 |
 | --- | --- |
-| `welcome` | 初回の HTML、操作定義、入力例、描画後の案内と入力欄 |
+| `welcome` | 初回の HTML、操作定義、入力例、描画後の英語表示、日英の切り替えと入力内容の保持 |
 | `fast` | 入力検査、診断、結果照会、重複実行の抑止 |
 | `integration` | fast に加え、入口間の連携、機能の差し替え、強制終了と再接続 |
 | `quality` | 依存関係、取得先、SHA-256 の書式、proxy 設定の継承、移動後の通信を伴わない起動 |

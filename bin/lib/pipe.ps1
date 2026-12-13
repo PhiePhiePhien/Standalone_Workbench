@@ -13,6 +13,16 @@ function Read-FlatSettings([string]$Path) {
     return $config
 }
 
+function Get-StandaloneEntry([string]$Package) {
+    switch ($Package) {
+        'typescript' { 'bin/tsc' }
+        'git' { 'cmd/git.exe' }
+        'cmake' { 'bin/cmake.exe' }
+        'pkg-config' { 'bin/pkg-config.exe' }
+        default { "$Package.exe" }
+    }
+}
+
 function Install-Standalone([string]$Destination, [string]$Url, [string]$Hash, [string]$Package, [string]$Node) {
     if ($Url -notmatch '^https://' -or $Hash -notmatch '^[0-9a-f]{64}$') { throw 'Invalid runtime.yaml' }
     $stage = Join-Path $root ("runtime/.setup-" + [guid]::NewGuid())
@@ -43,23 +53,27 @@ function Install-Standalone([string]$Destination, [string]$Url, [string]$Hash, [
         try { $actual = [BitConverter]::ToString($sha.ComputeHash($file)).Replace('-', '') }
         finally { $file.Dispose(); $sha.Dispose() }
         if ($actual -ne $Hash) { throw 'SHA-256 mismatch' }
-        & tar.exe -xf $archive -C $unpacked
-        if ($LASTEXITCODE) { throw 'Extraction failed' }
-        $source = switch ($Package) {
-            'typescript' { Join-Path $unpacked 'package' }
-            'python' { Join-Path $unpacked 'python' }
-            'node' {
-                $folders = @(Get-ChildItem -LiteralPath $unpacked -Directory -Filter 'node-v*')
-                if ($folders.Count -ne 1) { throw 'Unexpected Node.js archive' }
-                $folders[0].FullName
-            }
-            default { $unpacked }
+        $entry = Get-StandaloneEntry $Package
+        if ($Package -eq 'ffmpeg') {
+            # The verified download is the executable itself.
+            [IO.File]::Move($archive, (Join-Path $unpacked $entry))
+        } else {
+            & tar.exe -xf $archive -C $unpacked
+            if ($LASTEXITCODE) { throw 'Extraction failed' }
         }
-        $entry = if ($Package -eq 'typescript') { 'bin/tsc' } else { "$Package.exe" }
+        $source = $unpacked
+        if (!(Test-Path -LiteralPath "$source/$entry" -PathType Leaf)) {
+            # Archives may include one enclosing directory (e.g. cmake-<version>).
+            $folders = @(Get-ChildItem -LiteralPath $unpacked -Directory |
+                Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName $entry) -PathType Leaf })
+            if ($folders.Count -ne 1) { throw "Expected one $entry in $Package archive" }
+            $source = $folders[0].FullName
+        }
         $exe = Join-Path $source $entry
         if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Missing $entry" }
         if ($Package -eq 'python') { & $exe -I -c 'import sqlite3, http.server, ssl' }
         elseif ($Package -eq 'typescript') { & $Node $exe --version | Out-Null }
+        elseif ($Package -eq 'ffmpeg') { & $exe -version | Out-Null }
         else { & $exe --version | Out-Null }
         if ($LASTEXITCODE) { throw "$Package runtime check failed" }
         try { [IO.Directory]::Move($source, $Destination) }
@@ -78,8 +92,7 @@ $toolMode = $args.Count -gt 0 -and $args[0] -ceq 'tool'
 $keys = @('HTTP_PROXY','HTTPS_PROXY','NO_PROXY')
 if ($toolMode) {
     $keys += @('PATH','NPM_CONFIG_CACHE','NPM_CONFIG_PREFIX','NPM_CONFIG_USERCONFIG',
-        'UV_CACHE_DIR','UV_TOOL_DIR','UV_TOOL_BIN_DIR','UV_PYTHON_INSTALL_DIR',
-        'PIXI_HOME','PIXI_CACHE_DIR','RATTLER_CACHE_DIR','PIXI_NO_CONFIG')
+        'UV_CACHE_DIR','UV_TOOL_DIR','UV_TOOL_BIN_DIR','UV_PYTHON_INSTALL_DIR')
 }
 foreach ($key in $keys) {
     $previous[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
@@ -110,15 +123,15 @@ try {
         $tool = $args[1]
         $target = $settings["tool-$tool"]
         if ($tool -cnotmatch '^[a-z][a-z0-9-]*$' -or !$target) { throw "Unknown tool. Use tool list" }
-        $package, $spec = $target.Split(':')
-        if ($package -notin 'node','uv','pixi') { throw 'Invalid tool distribution' }
+        $package = $target
+        if ($package -notin 'node','uv','git','cmake','ninja','rg','pkg-config','ffmpeg') { throw 'Invalid tool distribution' }
         $key = "$package-$key"
         $folder = "tools/$package"
     }
     $hash = $settings["$key-sha256"]
     if ($hash -notmatch '^[0-9a-f]{64}$') { throw "Invalid runtime digest: $key" }
     $dest = Join-Path $root ("runtime/$folder-" + $hash.Substring(0,16))
-    $program = Join-Path $dest "$package.exe"
+    $program = Join-Path $dest (Get-StandaloneEntry $package)
     if (!(Test-Path -LiteralPath $program -PathType Leaf)) {
         New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dest) | Out-Null
         Install-Standalone $dest $settings["$key-url"] $hash $package
@@ -128,7 +141,7 @@ try {
     } else {
         $extra = @()
         if ($args.Count -gt 2) { $extra = $args[2..($args.Count - 1)] }
-        $env:PATH = "$dest;$env:PATH"
+        $env:PATH = "$(Split-Path -Parent $program);$env:PATH"
         $homeDir = Join-Path $root 'runtime'
         $env:NPM_CONFIG_CACHE = "$homeDir/cache/npm"
         $env:NPM_CONFIG_PREFIX = "$homeDir/npm"
@@ -137,39 +150,7 @@ try {
         $env:UV_TOOL_DIR = "$homeDir/uv/tools"
         $env:UV_TOOL_BIN_DIR = "$homeDir/uv/bin"
         $env:UV_PYTHON_INSTALL_DIR = "$homeDir/uv/python"
-        $env:PIXI_HOME = "$homeDir/pixi"
-        $env:PIXI_CACHE_DIR = "$homeDir/cache/pixi"
-        $env:RATTLER_CACHE_DIR = "$homeDir/cache/rattler"
-        $env:PIXI_NO_CONFIG = '1'
-        if ($spec) {
-            $channel = $settings['tools-channel']
-            if ($channel -notmatch '^https://') { throw 'Invalid tools-channel' }
-            # Save the relative environment name, never the installation prefix.
-            $record = Join-Path $dest "$arch-$tool.path"
-            $relative = if (Test-Path -LiteralPath $record) {
-                (Get-Content -LiteralPath $record -Raw).Trim()
-            }
-            $pattern = '^cached-envs-v[0-9]+\\[a-z0-9-]+\\(Library\\)?bin$'
-            if ($relative -notmatch $pattern -or
-                !(Test-Path -LiteralPath "$env:PIXI_CACHE_DIR/$relative/$tool.exe")) {
-                $paths = & $program exec --channel $channel --spec $spec -- where.exe "$tool.exe"
-                if ($LASTEXITCODE) { throw "Cannot prepare $tool" }
-                $relative = $null
-                foreach ($candidate in $paths) {
-                    if ($candidate -match '\\(cached-envs-v[0-9]+\\[a-z0-9-]+\\(Library\\)?bin)\\[^\\]+\.exe$') {
-                        $relative = $Matches[1]
-                        break
-                    }
-                }
-                if (!$relative -or !(Test-Path -LiteralPath "$env:PIXI_CACHE_DIR/$relative/$tool.exe")) {
-                    throw "Missing local command: $tool"
-                }
-                Set-Content -LiteralPath $record -Value $relative -Encoding Ascii
-            }
-            $bin = Join-Path $env:PIXI_CACHE_DIR $relative
-            $env:PATH = "$bin;$env:PATH"
-            & "$bin/$tool.exe" @extra
-        } elseif ($tool -eq 'tsc') {
+        if ($tool -eq 'tsc') {
             $digest = $settings['typescript-sha256']
             if ($digest -notmatch '^[0-9a-f]{64}$') { throw 'Invalid TypeScript digest' }
             $compiler = Join-Path $root ("runtime/tools/typescript-" + $digest.Substring(0,16))
@@ -179,8 +160,10 @@ try {
             & $program "$compiler/bin/tsc" @extra
         } elseif ($tool -in 'npm','npx') {
             & $program "$dest/node_modules/npm/bin/$tool-cli.js" @extra
+        } elseif ($tool -eq 'uvx') {
+            & "$dest/uvx.exe" @extra
         } else {
-            & "$dest/$tool.exe" @extra
+            & $program @extra
         }
     }
     $result = $LASTEXITCODE

@@ -31,7 +31,10 @@ class Quality(unittest.TestCase):
     def test_urls_and_digests(self):
         manifest = dict(line.split(": ", 1) for line in (ROOT / "runtime.yaml").read_text().splitlines()
                         if line and not line.startswith("#"))
-        for prefix in ("", "node-", "uv-", "pixi-"):
+        direct = ("git", "cmake", "ninja", "rg", "pkg-config", "ffmpeg")
+        for tool in direct:
+            self.assertEqual(manifest[f"tool-{tool}"], tool)
+        for prefix in ("", "node-", "uv-", *(name + "-" for name in direct)):
             for system in ("windows", "linux", "macos"):
                 for arch in ("x64", "arm64"):
                     key = f"{prefix}{system}-{arch}"
@@ -39,7 +42,6 @@ class Quality(unittest.TestCase):
                     self.assertRegex(manifest[key + "-sha256"], r"^[0-9a-f]{64}$")
         self.assertRegex(manifest["typescript-url"], r"^https://\S+$")
         self.assertRegex(manifest["typescript-sha256"], r"^[0-9a-f]{64}$")
-        self.assertRegex(manifest["tools-channel"], r"^https://\S+$")
         for base in (APP, ROOT / "bin"):
             for path in base.rglob("*"):
                 if path.suffix in (".sh", ".ps1", ".cmd", ".py", ".json", ".html", ".ts", ".js", ".css"):
@@ -69,7 +71,7 @@ class Quality(unittest.TestCase):
             (root / "runtime.yaml").write_text("\n".join(aliases) + "\n")
             cmd = [*launcher, "tool"]
             names = subprocess.check_output(cmd + ["list"], text=True, timeout=15).splitlines()
-            self.assertEqual(set(names), {"node", "npm", "npx", "tsc", "uv", "uvx", "pixi", "git",
+            self.assertEqual(set(names), {"node", "npm", "npx", "tsc", "uv", "uvx", "git",
                                           "cmake", "ninja", "ffmpeg", "pkg-config", "rg"})
             for args in (["unknown"], ["node", "--version"]):
                 result = subprocess.run(cmd + args, capture_output=True, timeout=15)
@@ -85,30 +87,36 @@ class Quality(unittest.TestCase):
             launcher = copy_launcher(root, win)
             config = (ROOT / "runtime.yaml").read_text("utf8")
             (root / "runtime.yaml").write_text(config, encoding="utf8")
-            digest = re.search(rf"pixi-{os_name}-{arch}-sha256: ([a-f0-9]+)", config)[1]
-            tools = root / "runtime/tools" / ("pixi-" + digest[:16])
-            tools.mkdir(parents=True)
-            # A stub that cannot run makes accidental reinstallation fail.
-            stub = tools / ("pixi.exe" if win else "pixi")
-            stub.write_bytes(b"")
-            stub.chmod(0o755)
-            relative = Path("cached-envs-v0/ninja-123/bin")
-            prefix = arch if win else f"{os_name}-{arch}"
-            (tools / f"{prefix}-ninja.path").write_text(f"{relative}\n")
-            folder = root / "runtime/cache/pixi" / relative
-            folder.mkdir(parents=True)
-            if win:
-                shutil.copyfile(shutil.which("where.exe"), folder / "ninja.exe")
-                args = ["/Q", "ninja.exe"]
-            else:
-                probe = folder / "ninja"
-                probe.write_text("#!/bin/sh\nexit 0\n")
-                probe.chmod(0o755)
-                args = []
+            tools = root / "runtime/tools"
+            paths = {
+                "git": "cmd" if win else "bin",
+                "pkg-config": "bin",
+                "cmake": "CMake.app/Contents/bin" if os_name == "macos" else "bin",
+                "ninja": "bin" if os_name == "linux" else "",
+                "rg": "",
+                "ffmpeg": "",
+            }
+            for name, directory in paths.items():
+                digest = re.search(rf"{name}-{os_name}-{arch}-sha256: ([a-f0-9]+)", config)[1]
+                folder = tools / f"{name}-{digest[:16]}" / directory
+                folder.mkdir(parents=True)
+                if win:
+                    shutil.copyfile(shutil.which("where.exe"), folder / f"{name}.exe")
+                else:
+                    probe = folder / name
+                    probe.write_text('#!/bin/sh\ntest "$1" = "probe argument"\n')
+                    probe.chmod(0o755)
             moved = root.rename(Path(tmp) / "移動 先")
             launcher[-1] = str(moved / Path(launcher[-1]).relative_to(root))
-            subprocess.run([*launcher, "tool", "ninja", *args], cwd=tmp,
-                           env=dict(os.environ, PIXI_OFFLINE="true"), timeout=15, check=True)
+            env = dict(os.environ, HTTPS_PROXY="http://127.0.0.1:1", https_proxy="http://127.0.0.1:1",
+                       NO_PROXY="", no_proxy="")
+            for name in paths:
+                with self.subTest(tool=name):
+                    args = ["/Q", name + ".exe"] if win else ["probe argument"]
+                    subprocess.run([*launcher, "tool", name, *args], cwd=tmp,
+                                   env=env, timeout=15, check=True)
+            self.assertEqual(len(list((moved / "runtime/tools").iterdir())), len(paths))
+            self.assertEqual(list((moved / "runtime").iterdir()), [moved / "runtime/tools"])
 
     def test_proxy_overlay(self):
         win = os.name == "nt"

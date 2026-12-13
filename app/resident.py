@@ -13,6 +13,7 @@ from app.assembly import build
 from app import pubsub, web_build
 
 ASSETS = {"/": ("index.html", "text/html"), "/ui.js": ("ui.js", "text/javascript"),
+          "/language.js": ("language.js", "text/javascript"),
           "/style.css": ("style.css", "text/css")}
 
 
@@ -46,7 +47,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local() or self.path not in ASSETS:
             return self.respond({}, 404)
         name, mime = ASSETS[self.path]
-        base = web_build.output() if name == "ui.js" else APP / "web"
+        base = web_build.output() if name.endswith(".js") else APP / "web"
         if not (base / name).is_file():
             return self.respond({}, 404)
         self.respond((base / name).read_bytes(), mime=mime)

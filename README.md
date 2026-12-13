@@ -26,7 +26,7 @@ An AI agent can write code faster than a person can check it. By the time someon
 
 When an agent changes a shared environment for one task, other applications can stop working. For example, upgrading a dependency in a shared Python environment can break a program that requires the older version. Workbench keeps its own Python and Node.js distributions under `runtime/` so setup can leave the machine’s existing runtimes alone.
 
-[runtime.yaml](runtime.yaml) lists URLs and SHA-256 digests for direct downloads. Downloads share the same proxy settings. Pixi fetches optional tools such as Git and FFmpeg on demand. The launcher resolves paths relative to its location, so you can move the prepared environment with the project between machines with the same OS and CPU architecture.
+[runtime.yaml](runtime.yaml) lists URLs and SHA-256 digests for direct downloads. Downloads share the same proxy settings. The launcher downloads optional tools such as Git and FFmpeg individually on first use. The launcher resolves paths relative to its location, so you can move the prepared environment with the project between machines with the same OS and CPU architecture.
 
 ## First launch
 
@@ -46,14 +46,14 @@ bash bin/pipe.sh start
 
 On first launch, Workbench downloads [CPython 3.12.16 (build 20261211)](https://github.com/astral-sh/python-build-standalone/releases/tag/20261211) from [Python Build Standalone](https://github.com/astral-sh/python-build-standalone). It selects the URL for your platform from [runtime.yaml](runtime.yaml), verifies the SHA-256 digest, and extracts Python under `runtime/`.
 
+The GUI opens in English. The language button at the top switches between English and Japanese without clearing your input.
+
 The GUI also uses the project’s own Node.js and TypeScript compiler. It checks [ui.ts](app/web/ui.ts) in strict mode and writes browser JavaScript under `runtime/web/`. Subsequent launches reuse the build unless the source or settings change. No system installation of Python, pip, Node.js, or TypeScript is required.
 
-The GUI labels are in Japanese. The steps below pair the labels you see with their English meanings.
-
-1. In **はじめての操作** (Getting started), edit the text and click **実行** (Run). The response shows the input, the result, a unique `command_id` for the run, and the available next actions.
-2. Click **入力を保存** (Save input). Run `cli active` from the CLI or call `workbench.active` through MCP. The result appears in the GUI for the same session.
-3. Click **入力不備を試す** (Try invalid input) to see a validation error without changing the saved input. To see an exception type and its location, set **実行例** (Scenario) to `bug` and click **実行** (Run). Select `normal` to return to the regular example.
-4. Select **試験** (Tests), leave `welcome` selected, and click **実行** (Run). The test checks the first-run guide in an empty temporary directory.
+1. In **Getting started**, edit the text and click **Run**. The result shows your input, a unique `command_id`, and the next actions.
+2. Click **Save input**. Run `cli active` from the CLI or call `workbench.active` through MCP. The result appears in the GUI for the same session.
+3. Click **Try invalid input** to see a validation error without changing the saved input. To see an exception and its location, set **Scenario** to `bug` and click **Run**. Select `normal` to return to the regular example.
+4. Click **Tests**, leave `welcome` selected, and click **Run** to check the first-run guide in an empty temporary directory.
 
 On Windows, `bin\pipe.cmd` invokes `bin\lib\pipe.ps1`. On macOS and Linux, pass the same arguments to `bash bin/pipe.sh`.
 
@@ -67,7 +67,11 @@ The `tool` command runs independently of the workbench and Python Build Standalo
 .\bin\pipe.cmd tool npm --version
 .\bin\pipe.cmd tool tsc --project app/web --noEmit
 .\bin\pipe.cmd tool uv --version
-.\bin\pipe.cmd tool pixi --version
+.\bin\pipe.cmd tool git --version
+.\bin\pipe.cmd tool cmake --version
+.\bin\pipe.cmd tool ninja --version
+.\bin\pipe.cmd tool pkg-config --version
+.\bin\pipe.cmd tool ffmpeg -version
 .\bin\pipe.cmd tool rg --version
 ```
 
@@ -79,12 +83,14 @@ The `tool` command runs independently of the workbench and Python Build Standalo
 | `node`, `npm`, `npx` | [Node.js 22.23.1](https://nodejs.org/download/release/v22.23.1/) |
 | `tsc` | [TypeScript 5.9.3](https://www.npmjs.com/package/typescript/v/5.9.3) |
 | `uv`, `uvx` | [astral-sh/uv 0.13.5](https://github.com/astral-sh/uv/releases/tag/0.13.5) |
-| `pixi` | [prefix-dev/pixi 0.84.2](https://github.com/prefix-dev/pixi/releases/tag/v0.84.2) |
-| `git`, `cmake`, `ninja`, `rg`, `pkg-config`, `ffmpeg` | [conda-forge](https://conda.anaconda.org/conda-forge/) via Pixi |
+| `git` | [MinGit 2.56.1.2](https://github.com/git-for-windows/git/releases/tag/v2.56.1.windows.2) (Windows) · [dugite-native 2.56.1](https://github.com/desktop/dugite-native/releases/tag/v2.56.1) (Linux, macOS) |
+| `cmake` | [CMake 4.5.1](https://github.com/Kitware/CMake/releases/tag/v4.5.1) |
+| `ninja` | [Ninja 1.13.2](https://github.com/ninja-build/ninja/releases/tag/v1.13.2) (Windows, macOS) · [Ninja_jll 1.13.2](https://github.com/JuliaBinaryWrappers/Ninja_jll.jl/releases/tag/Ninja-v1.13.2%2B0) (Linux) |
+| `rg` | [ripgrep 16.0.0](https://github.com/BurntSushi/ripgrep/releases/tag/16.0.0) |
+| `pkg-config` | [JuliaBinaryWrappers/pkgconf_jll.jl (pkgconf-v3.0.0)](https://github.com/JuliaBinaryWrappers/pkgconf_jll.jl/releases/tag/pkgconf-v3.0.0) · Windows ARM64 [MSYS2 pkgconf 3.0.9-1](https://repo.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-pkgconf-1~3.0.9-1-any.pkg.tar.zst) |
+| `ffmpeg` | [binmgr/ffmpeg v9.1](https://github.com/binmgr/ffmpeg/releases/tag/v9.1) |
 
-Pixi fetches each tool separately. The `rg` command comes from the `ripgrep` package.
-
-[runtime.yaml](runtime.yaml) holds the URLs and SHA-256 digests for Node.js, TypeScript, uv, and Pixi. On first use, the launcher verifies the requested distribution, extracts it under `runtime/tools/`, and reuses it on subsequent runs. Pixi resolves the additional packages on first use, so their versions and availability depend on the platform and the date of installation. It caches them under `runtime/cache/`. The launcher records their locations relative to that cache so prepared commands can run after a move without contacting the package channel. Downloads use the same `proxy.yaml` settings as the workbench.
+Each tool has its own download URL and SHA-256 digest in [runtime.yaml](runtime.yaml). For example, `tool rg` downloads only ripgrep. The launcher verifies the download before installing it under `runtime/tools/`. Later calls reuse the local copy, even after a move. Downloads use the same `proxy.yaml` settings as Workbench. The `tsc` command also needs the local Node.js runtime. Windows ARM64 needs a Zstandard-capable `tar.exe` for pkg-config.
 
 ## Two independent units, each with a GUI and CLI
 
@@ -96,8 +102,8 @@ Each unit has its own listening address, credentials, saved input, execution his
 ```
 
 - In [editor](app/units/editor.json), convert the text. The editor publishes the result to `document.converted`.
-- In [counter](app/units/counter.json), find the text under **購読した結果** (Received results). Click **入力欄に反映** (Use as input), then **実行** (Run) to count the characters. The counter publishes the result to `document.counted`.
-- The counts appear under **購読した結果** in the editor. Receiving a message does not automatically run an operation.
+- In [counter](app/units/counter.json), find the text under **Received results**. Click **Use as input**, then **Run** to count the characters. The counter publishes the result to `document.counted`.
+- The counts appear under **Received results** in the editor. Receiving a message does not automatically run an operation.
 
 You can also use the CLI. When you specify a unit and omit the operation name after `run`, the launcher uses the first operation in that unit’s definition. Delivery is asynchronous. If the result has not arrived yet, check `inbox` again.
 
@@ -172,7 +178,7 @@ On Windows, `.\bin\pipe.cmd test` also runs the same suite. On macOS and Linux, 
 
 | Suite | What it checks |
 | --- | --- |
-| `welcome` | Initial HTML, operation definitions, sample input, and the guide and input fields after rendering |
+| `welcome` | Initial HTML, operation definitions, sample input, rendered English labels, and switching to Japanese and back without losing input |
 | `fast` | Input validation, diagnostics, result lookup, and duplicate execution prevention |
 | `integration` | The fast suite plus interaction across interfaces, feature replacement, forced process termination, and reconnection |
 | `quality` | Dependencies, download URLs, SHA-256 digest format, inherited proxy settings, and offline tool startup after a move |

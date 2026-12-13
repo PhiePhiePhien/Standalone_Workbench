@@ -40,38 +40,104 @@ uv-macos-x64-sha256: b0f52b0e3945b4107d89024ea38e625683011fbfc05a0d98f9fa2d6dcee
 uv-macos-arm64-url: https://github.com/astral-sh/uv/releases/download/0.13.5/uv-aarch64-apple-darwin.tar.gz
 uv-macos-arm64-sha256: 743f85035a1996ecb350659e01cd9faea9709829be09b1b4b03c73eaf3c9cd73
 
-# Pixi 0.84.2
-pixi-windows-x64-url: https://github.com/prefix-dev/pixi/releases/download/v0.84.2/pixi-x86_64-pc-windows-msvc.zip
-pixi-windows-x64-sha256: aa4f02efac31566176d639007e65a36740aa7b56c22673c44ecfd2611e7a6b2c
-pixi-windows-arm64-url: https://github.com/prefix-dev/pixi/releases/download/v0.84.2/pixi-aarch64-pc-windows-msvc.zip
-pixi-windows-arm64-sha256: 2c8d16e4f1a3600e587c0157ddb25f9a046b41da275e2125f0384e94841a45e6
-pixi-linux-x64-url: https://github.com/prefix-dev/pixi/releases/download/v0.84.2/pixi-x86_64-unknown-linux-musl.tar.gz
-pixi-linux-x64-sha256: 6d2a576bde0a7b26533a068fec0aea6e4ee21c36668efc1dc73fce90110906ae
-pixi-linux-arm64-url: https://github.com/prefix-dev/pixi/releases/download/v0.84.2/pixi-aarch64-unknown-linux-musl.tar.gz
-pixi-linux-arm64-sha256: 0957b6352d077bb3ffcce913f90b1e6cfbc6b98888a45d59ee2910e8c4811110
-pixi-macos-x64-url: https://github.com/prefix-dev/pixi/releases/download/v0.84.2/pixi-x86_64-apple-darwin.tar.gz
-pixi-macos-x64-sha256: a633a4f8276955b73248397c17ce77380eb7133dc96c54bc271239b7dc9b8837
-pixi-macos-arm64-url: https://github.com/prefix-dev/pixi/releases/download/v0.84.2/pixi-aarch64-apple-darwin.tar.gz
-pixi-macos-arm64-sha256: 039d4b48c7e17bc62a36faa2af1b13d0d187f5dd6e8fea17e0587302438df6e6
+# Git for Windows (MinGit 2.56.1.2) / dugite-native 2.56.1
+git-windows-x64-url: https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/MinGit-2.56.1.2-64-bit.zip
+git-windows-x64-sha256: e9a9cad9be796c049d2bf709aadb728d85615011675b8e0c67548bda66f30d28
+git-windows-arm64-url: https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/MinGit-2.56.1.2-arm64.zip
+git-windows-arm64-sha256: 84ae1d8b39131a6ad363004a3681cc9fa7490ce8eb82bc4f956fa047a2701caf
+git-linux-x64-url: https://github.com/desktop/dugite-native/releases/download/v2.56.1/dugite-native-v2.56.1-238326e-ubuntu-x64.tar.gz
+git-linux-x64-sha256: e5bc3e8e80b57a5bcd8da18d59b23f5b39533d19019ac1d50b0bd34f051d111d
+git-linux-arm64-url: https://github.com/desktop/dugite-native/releases/download/v2.56.1/dugite-native-v2.56.1-238326e-ubuntu-arm64.tar.gz
+git-linux-arm64-sha256: 8626f036e1235f5b209d8331c368d85a9790988fb21a443e5f61662a178abcb6
+git-macos-x64-url: https://github.com/desktop/dugite-native/releases/download/v2.56.1/dugite-native-v2.56.1-238326e-macOS-x64.tar.gz
+git-macos-x64-sha256: 3fdb0c2f102fe0273d64b5d5fb77315c19f2b4648a154593723cb9ed98f2bc7d
+git-macos-arm64-url: https://github.com/desktop/dugite-native/releases/download/v2.56.1/dugite-native-v2.56.1-238326e-macOS-arm64.tar.gz
+git-macos-arm64-sha256: a882ec6882416b57d212a22bac845ae27944f96cf73453a864f6a12c17863a79
+
+# CMake 4.5.1
+cmake-windows-x64-url: https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-windows-x86_64.zip
+cmake-windows-x64-sha256: bfe6eadb245dc8213e0d3feea316b520cb2aae92f5667ffd76059ba6b05c430c
+cmake-windows-arm64-url: https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-windows-arm64.zip
+cmake-windows-arm64-sha256: 6782f11382941bb85c406eb3bd32a702222d8956535ae9cec5ee77395be2cc78
+cmake-linux-x64-url: https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-x86_64.tar.gz
+cmake-linux-x64-sha256: 83b71181fb62b4fe8f26067a9321448572e7a43bd04ff6c7f54a24c33698f16d
+cmake-linux-arm64-url: https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-aarch64.tar.gz
+cmake-linux-arm64-sha256: 3bec208f11ed96c173032eeaf97937c54dd246acefee22acd7794a6b4e70d536
+cmake-macos-x64-url: https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-macos-universal.tar.gz
+cmake-macos-x64-sha256: e1fb288543e4eb2a410e385ecebc64323bda51f0205782f2b094ccd5d572ca2d
+cmake-macos-arm64-url: https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-macos-universal.tar.gz
+cmake-macos-arm64-sha256: e1fb288543e4eb2a410e385ecebc64323bda51f0205782f2b094ccd5d572ca2d
+
+# Ninja 1.13.2
+ninja-windows-x64-url: https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-win.zip
+ninja-windows-x64-sha256: 07fc8261b42b20e71d1720b39068c2e14ffcee6396b76fb7a795fb460b78dc65
+ninja-windows-arm64-url: https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-winarm64.zip
+ninja-windows-arm64-sha256: e52f0bdef9dfb1003229dbd6508a508c4073fd017247002adc66e5e806cb0391
+ninja-linux-x64-url: https://github.com/JuliaBinaryWrappers/Ninja_jll.jl/releases/download/Ninja-v1.13.2%2B0/Ninja.v1.13.2.x86_64-linux-gnu-cxx11.tar.gz
+ninja-linux-x64-sha256: fc379d97d4c2a1416321d00ddbcca48d3ee24fd33fa211c7c75ef81c843bef76
+ninja-linux-arm64-url: https://github.com/JuliaBinaryWrappers/Ninja_jll.jl/releases/download/Ninja-v1.13.2%2B0/Ninja.v1.13.2.aarch64-linux-gnu-cxx11.tar.gz
+ninja-linux-arm64-sha256: edc2743d63cba47f0d2562094dddd4197eb5661c9555eff919949131a946a19f
+ninja-macos-x64-url: https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-mac.zip
+ninja-macos-x64-sha256: c99048673aa765960a99cf10c6ddb9f1fad506099ff0a0e137ad8960a88f321b
+ninja-macos-arm64-url: https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-mac.zip
+ninja-macos-arm64-sha256: c99048673aa765960a99cf10c6ddb9f1fad506099ff0a0e137ad8960a88f321b
+
+# ripgrep 16.0.0
+rg-windows-x64-url: https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-pc-windows-msvc.zip
+rg-windows-x64-sha256: f418ae83e63046a94a7b5f3a44bf3a169f66e689164856ecee02547131c73931
+rg-windows-arm64-url: https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-aarch64-pc-windows-msvc.zip
+rg-windows-arm64-sha256: 3302ede09745d33ca2b287bf3c6434c54cb35c3b408a7d3a265939961add5a1a
+rg-linux-x64-url: https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-unknown-linux-gnu.tar.gz
+rg-linux-x64-sha256: 165451eaf35f977c0bd6cff1fb93e4fcce0ebd87e90a4b5e976507baf50f4a03
+rg-linux-arm64-url: https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-aarch64-unknown-linux-gnu.tar.gz
+rg-linux-arm64-sha256: 0b0bddcfaf42be1f3c56bf929d70defd1a2d96f2577aecbd7029a3734ddb4740
+rg-macos-x64-url: https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-apple-darwin.tar.gz
+rg-macos-x64-sha256: aa9183b0e0bfac03c5818895ad18b75001c402d230063898abfe5a58cd413caa
+rg-macos-arm64-url: https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-aarch64-apple-darwin.tar.gz
+rg-macos-arm64-sha256: 5a145656d5067144001bfce6648767fd3254599aa736f1ffdb7fb907760b8ca1
+
+# pkgconf_jll release pkgconf-v3.0.0 (Windows ARM64 uses MSYS2 pkgconf 3.0.9-1)
+pkg-config-windows-x64-url: https://github.com/JuliaBinaryWrappers/pkgconf_jll.jl/releases/download/pkgconf-v3.0.0/pkgconf.v3.0.0.x86_64-w64-mingw32.tar.gz
+pkg-config-windows-x64-sha256: da28a4d507da1e0c8a504306113f933764ad7cc5279695bebe7bc646ee30bc1b
+pkg-config-windows-arm64-url: https://repo.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-pkgconf-1~3.0.9-1-any.pkg.tar.zst
+pkg-config-windows-arm64-sha256: 3e22873654a92e750f11e761f8665030aeb8bb259c330407c00f62472459bb3e
+pkg-config-linux-x64-url: https://github.com/JuliaBinaryWrappers/pkgconf_jll.jl/releases/download/pkgconf-v3.0.0/pkgconf.v3.0.0.x86_64-linux-gnu.tar.gz
+pkg-config-linux-x64-sha256: 69abb72d770c62db9f482ee77faec3f7ab0800537b6bb706a1653a700ff48f67
+pkg-config-linux-arm64-url: https://github.com/JuliaBinaryWrappers/pkgconf_jll.jl/releases/download/pkgconf-v3.0.0/pkgconf.v3.0.0.aarch64-linux-gnu.tar.gz
+pkg-config-linux-arm64-sha256: 32b82f5480ecdfc3d99fd983fb54e355d22cf9112e48a8cc283d44ceef4d5295
+pkg-config-macos-x64-url: https://github.com/JuliaBinaryWrappers/pkgconf_jll.jl/releases/download/pkgconf-v3.0.0/pkgconf.v3.0.0.x86_64-apple-darwin20.tar.gz
+pkg-config-macos-x64-sha256: 57053c87862a38d98ae48db67bab462ba9da8dcd1122df152429b2d06eaa9358
+pkg-config-macos-arm64-url: https://github.com/JuliaBinaryWrappers/pkgconf_jll.jl/releases/download/pkgconf-v3.0.0/pkgconf.v3.0.0.aarch64-apple-darwin20.tar.gz
+pkg-config-macos-arm64-sha256: 8a99d4e173e7b7fee1c1fa60236bd3171df169e42258643f83e10d9269732a7c
+
+# FFmpeg (binmgr v9.1, standalone executable)
+ffmpeg-windows-x64-url: https://github.com/binmgr/ffmpeg/releases/download/v9.1/ffmpeg-windows-amd64.exe
+ffmpeg-windows-x64-sha256: f6dbeee07a0b5b6004c0b9ad5c57501cf77d3ced8c61674a89618fad043524a9
+ffmpeg-windows-arm64-url: https://github.com/binmgr/ffmpeg/releases/download/v9.1/ffmpeg-windows-arm64.exe
+ffmpeg-windows-arm64-sha256: 8958007f7e97845491691b8d69734f88cc12b3ada820497d92c6fd72d5990f95
+ffmpeg-linux-x64-url: https://github.com/binmgr/ffmpeg/releases/download/v9.1/ffmpeg-linux-amd64
+ffmpeg-linux-x64-sha256: eef0b2696a32aaea7adae4cda441a6f7a34c6a7891d473a8392cee6b469fcfbe
+ffmpeg-linux-arm64-url: https://github.com/binmgr/ffmpeg/releases/download/v9.1/ffmpeg-linux-arm64
+ffmpeg-linux-arm64-sha256: 24140adca648da9b6458198379cea4f9530b3733465f9b9c014c578d21841c1d
+ffmpeg-macos-x64-url: https://github.com/binmgr/ffmpeg/releases/download/v9.1/ffmpeg-darwin-amd64
+ffmpeg-macos-x64-sha256: a860c8d7644b2061a3b0586aeccc374b1a508e4822bd02cfb11978ab4a3e8af8
+ffmpeg-macos-arm64-url: https://github.com/binmgr/ffmpeg/releases/download/v9.1/ffmpeg-darwin-arm64
+ffmpeg-macos-arm64-sha256: e09816e80d954d3a7f7ed33ded229ab58905647357069da00b79f029cf9df33f
 
 # TypeScript 5.9.3, platform-independent compiler
 typescript-url: https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz
 typescript-sha256: 10e108c9cf7d5f2879053dff18515fb405abf2ccef63eaaf017d9c571687a1d3
 
-# Additional command packages installed by Pixi
-tools-channel: https://conda.anaconda.org/conda-forge
-
-# Command to distribution. pixi:<package> uses the configured channel.
+# Commands and their distributions.
 tool-node: node
 tool-npm: node
 tool-npx: node
 tool-tsc: node
 tool-uv: uv
 tool-uvx: uv
-tool-pixi: pixi
-tool-git: pixi:git
-tool-ffmpeg: pixi:ffmpeg
-tool-cmake: pixi:cmake
-tool-ninja: pixi:ninja
-tool-pkg-config: pixi:pkg-config
-tool-rg: pixi:ripgrep
+tool-git: git
+tool-cmake: cmake
+tool-ninja: ninja
+tool-rg: rg
+tool-pkg-config: pkg-config
+tool-ffmpeg: ffmpeg

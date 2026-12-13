@@ -43,7 +43,6 @@ package=python
 key="$os-$arch"
 folder=py
 exe=bin/python3
-spec=
 if [[ ${1:-} == tool ]]; then
     shift
     tool=${1:-list}
@@ -52,13 +51,17 @@ if [[ ${1:-} == tool ]]; then
         exit 0
     fi
     shift
-    target=$(setting "$manifest" "tool-$tool")
-    [[ $tool =~ ^[a-z][a-z0-9-]*$ && -n $target ]] || { echo "Unknown tool. Use tool list" >&2; exit 2; }
-    package=${target%%:*}
-    if [[ $target == *:* ]]; then spec=${target#*:}; fi
+    package=$(setting "$manifest" "tool-$tool")
+    [[ $tool =~ ^[a-z][a-z0-9-]*$ && -n $package ]] || { echo "Unknown tool. Use tool list" >&2; exit 2; }
     case "$package" in
-        node) exe=bin/node ;;
-        uv|pixi) exe=$package ;;
+        node|git|pkg-config) exe=bin/$package ;;
+        cmake)
+            exe=bin/cmake
+            if [[ $os == macos ]]; then exe=CMake.app/Contents/bin/cmake; fi ;;
+        ninja)
+            exe=ninja
+            if [[ $os == linux ]]; then exe=bin/ninja; fi ;;
+        uv|rg|ffmpeg) exe=$package ;;
         *) echo 'Invalid tool distribution' >&2; exit 2 ;;
     esac
     key="$package-$key"
@@ -82,7 +85,12 @@ install_distribution() (
     fi
     [[ ${actual%% *} == "$hash" ]] || { echo "SHA-256 mismatch" >&2; exit 1; }
     mkdir "$stage/unpacked"
-    tar -xf "$stage/download" -C "$stage/unpacked"
+    case "$package" in
+        ffmpeg)
+            mv "$stage/download" "$stage/unpacked/ffmpeg"
+            chmod +x "$stage/unpacked/ffmpeg" ;;
+        *) tar -xf "$stage/download" -C "$stage/unpacked" ;;
+    esac
     source_dir="$stage/unpacked"
     if [[ ! -x "$source_dir/$exe" ]]; then
         for dir in "$stage/unpacked"/*; do
@@ -92,6 +100,8 @@ install_distribution() (
     [[ -x "$source_dir/$exe" ]] || { echo "Missing $exe" >&2; exit 1; }
     if [[ $package == python ]]; then
         "$source_dir/$exe" -I -c 'import sqlite3, ssl, http.server'
+    elif [[ $package == ffmpeg ]]; then
+        "$source_dir/$exe" -version >/dev/null
     elif [[ $package == typescript ]]; then
         "$node" "$source_dir/$exe" --version >/dev/null
     else
@@ -119,8 +129,6 @@ export NPM_CONFIG_CACHE="$root/runtime/cache/npm" NPM_CONFIG_PREFIX="$root/runti
 export NPM_CONFIG_USERCONFIG="$root/runtime/npm/npmrc"
 export UV_CACHE_DIR="$root/runtime/cache/uv" UV_TOOL_DIR="$root/runtime/uv/tools"
 export UV_TOOL_BIN_DIR="$root/runtime/uv/bin" UV_PYTHON_INSTALL_DIR="$root/runtime/uv/python"
-export PIXI_HOME="$root/runtime/pixi" PIXI_CACHE_DIR="$root/runtime/cache/pixi"
-export RATTLER_CACHE_DIR="$root/runtime/cache/rattler" PIXI_NO_CONFIG=1
 if [[ $tool == tsc ]]; then
     node="$dest/bin/node"
     package=typescript
@@ -132,23 +140,10 @@ if [[ $tool == tsc ]]; then
     if [[ ! -x "$dest/$exe" ]]; then install_distribution; fi
     exec "$node" "$dest/$exe" "$@"
 fi
-if [[ -n $spec ]]; then
-    channel=$(setting "$manifest" tools-channel)
-    [[ $channel == https://* ]] || { echo 'Invalid tools-channel' >&2; exit 1; }
-    record="$dest/$os-$arch-$tool.path"
-    relative=
-    if [[ -f $record ]]; then read -r relative < "$record" || relative=; fi
-    if [[ ! $relative =~ ^cached-envs-v[0-9]+/[a-z0-9-]+/bin$ || ! -x "$PIXI_CACHE_DIR/$relative/$tool" ]]; then
-        location=$("$dest/pixi" exec --channel "$channel" --spec "$spec" -- bash -c 'type -P "$1"' _ "$tool")
-        relative=${location#"$PIXI_CACHE_DIR/"}
-        relative=${relative%/*}
-        if [[ ! $relative =~ ^cached-envs-v[0-9]+/[a-z0-9-]+/bin$ || ! -x "$PIXI_CACHE_DIR/$relative/$tool" ]]; then
-            echo "Missing local command: $tool" >&2
-            exit 1
-        fi
-        printf '%s\n' "$relative" > "$record"
+if [[ $package == git ]]; then
+    export GIT_EXEC_PATH="$dest/libexec/git-core" GIT_TEMPLATE_DIR="$dest/share/git-core/templates"
+    if [[ $os == linux ]]; then
+        export PREFIX="$dest" GIT_SSL_CAINFO="${GIT_SSL_CAINFO:-$dest/ssl/cacert.pem}"
     fi
-    export PATH="$PIXI_CACHE_DIR/$relative:$PATH"
-    exec "$PIXI_CACHE_DIR/$relative/$tool" "$@"
 fi
 exec "$(dirname "$dest/$exe")/$tool" "$@"

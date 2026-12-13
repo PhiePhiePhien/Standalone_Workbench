@@ -34,6 +34,7 @@ type Step = {
 };
 type NextAction = { label: string; cli: string; mcp_tool: string; request: unknown };
 type Result = {
+  operation?: string;
   command_id?: string;
   source?: string;
   output?: unknown;

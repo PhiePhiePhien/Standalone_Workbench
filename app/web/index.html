@@ -1,48 +1,50 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Workbench | 操作案内</title>
+  <title data-ja="Workbench | 操作案内">Workbench | Getting started</title>
   <link rel="stylesheet" href="/style.css">
+  <script defer src="/language.js"></script>
   <script defer src="/ui.js"></script>
 </head>
 <body>
 <header><div class="wrap bar">
   <strong lang="en"><span class="mark">W</span>Workbench</strong>
-  <span id="status" role="status">接続中</span>
-  <label class="session">共有先 <input id="session" value="default" maxlength="64" spellcheck="false"></label>
-  <button id="debug">診断</button>
+  <span id="status" role="status" data-ja="接続中">Connecting</span>
+  <label class="session"><span data-ja="共有先">Session</span> <input id="session" value="default" maxlength="64" spellcheck="false"></label>
+  <button id="debug" data-ja="診断">Diagnostics</button>
+  <button id="language" lang="ja">日本語</button>
 </div></header>
 <main class="wrap">
   <div class="intro">
-    <div><p class="label">GETTING STARTED</p>
-    <h1>はじめての操作</h1></div>
-    <button id="help">CLI・MCP の使い方</button>
+    <div><p class="label">STANDALONE WORKBENCH</p>
+    <h1 data-ja="はじめての操作">Getting started</h1></div>
+    <button id="help" data-ja="CLI・MCP の使い方">CLI and MCP guide</button>
   </div>
   <ol id="welcome">
-    <li><b>入力例を試す</b>本文を変えて「実行」を押します。</li>
-    <li><b>入力を共有する</b>「入力を保存」で CLI と MCP から同じ入力を使えます。</li>
-    <li><b>結果を調べる</b>「履歴」で過去の結果を、「診断」で不具合の調べ方を確認できます。</li>
+    <li><b data-ja="入力例を試す">Try the example</b><span data-ja="本文を変えて「実行」を押します。">Edit the text and click Run.</span></li>
+    <li><b data-ja="入力を共有する">Share your input</b><span data-ja="「入力を保存」で CLI と MCP から同じ入力を使えます。">Click Save input to use the same text from the CLI or MCP.</span></li>
+    <li><b data-ja="結果を調べる">Check the result</b><span data-ja="「履歴」で過去の結果を、「診断」で不具合の調べ方を確認できます。">Open History to review past results or Diagnostics to investigate a problem.</span></li>
   </ol>
   <section id="subscription" class="card" hidden>
-    <div class="head"><h2>購読した結果</h2><span id="topics"></span></div>
-    <div id="inbox" aria-live="polite">受信を待っています。単独でも実行できます。</div>
+    <div class="head"><h2 data-ja="購読した結果">Received results</h2><span id="topics"></span></div>
+    <div id="inbox" aria-live="polite"><span data-ja="受信を待っています。単独でも実行できます。">Waiting for results. You can also run this unit on its own.</span></div>
   </section>
   <section id="notice" role="alert" hidden></section>
   <div class="columns">
     <section class="card">
-      <div class="head"><h2>操作と入力</h2><button class="link" id="reset">入力例に戻す</button></div>
-      <label for="op">操作</label><select id="op" aria-label="操作"></select>
+      <div class="head"><h2 data-ja="操作と入力">Operation and input</h2><button class="link" id="reset" data-ja="入力例に戻す">Reset example</button></div>
+      <label for="op" data-ja="操作">Operation</label><select id="op"></select>
       <p id="description"></p>
       <div id="fields"></div>
-      <div class="row"><button class="primary" id="run">実行</button><button id="save">入力を保存</button>
-        <button id="invalid" class="link">入力不備を試す</button></div>
+      <div class="row"><button class="primary" id="run" data-ja="実行">Run</button><button id="save" data-ja="入力を保存">Save input</button>
+        <button id="invalid" class="link" data-ja="入力不備を試す">Try invalid input</button></div>
     </section>
     <section class="card">
-      <div class="head"><h2 id="heading">実行結果</h2>
-        <button class="link" id="history">履歴</button><button class="link" id="draft">保存した入力を読む</button></div>
-      <div id="result" aria-live="polite">実行すると、ここに結果と次の操作が表示されます。</div>
+      <div class="head"><h2 id="heading" data-ja="実行結果">Result</h2>
+        <button class="link" id="history" data-ja="履歴">History</button><button class="link" id="draft" data-ja="保存した入力を読む">Load saved input</button></div>
+      <div id="result" aria-live="polite"><span data-ja="実行すると、ここに結果と次の操作が表示されます。">Run an operation to see its result and next actions here.</span></div>
     </section>
   </div>
   <footer>Standalone Workbench &nbsp; / &nbsp; GUI · CLI · MCP</footer>

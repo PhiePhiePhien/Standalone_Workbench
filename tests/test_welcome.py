@@ -50,7 +50,9 @@ class Welcome(unittest.TestCase):
         page = conn.getresponse().read().decode()
         conn.close()
         self.assertIn('<ol id="welcome">', page)
-        for label in ("はじめての操作", "入力例を試す", "入力を共有する", "結果を調べる"):
+        self.assertIn('<html lang="en">', page)
+        for label in ("Getting started", "Try the example", "Share your input", "Check the result",
+                      "Run", "Save input", "Try invalid input", "日本語"):
             self.assertIn(label, page)
         catalog = connection.send(self.info, {"action": "catalog"}, "gui")
         first = next(iter(catalog))
