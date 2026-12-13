@@ -55,6 +55,8 @@ def execute(args):
         parser = Parser(prog="pipe start")
         parser.add_argument("--no-browser", action="store_true")
         options = parser.parse_args(args[1:])
+        from app.web_build import compile_web
+        compile_web()
         info = connection.connect()
         url = connection.address(info) + "/#" + info["token"]
         if not options.no_browser:

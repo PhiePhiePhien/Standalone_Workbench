@@ -15,7 +15,8 @@ from app.unit import CONFIG, NAME
 from app.guidance import guidance
 
 USER = hashlib.sha256(getpass.getuser().encode()).hexdigest()[:16]
-BASE = Path(os.environ.get("WORKBENCH_HOME", APP.parent / "runtime" / USER)).resolve()
+# The CLI may be invoked from anywhere. The child starts in the project root.
+BASE = (APP.parent / os.environ.get("WORKBENCH_HOME", f"runtime/{USER}")).resolve()
 HOME = BASE / "units" / NAME if NAME else BASE
 INFO = HOME / "resident.json"
 HOST = "127.0.0.1"
@@ -30,7 +31,7 @@ def fingerprint():
         if CONFIG and (path.name == "registry.json" or
                        (parts[0] == "features" and len(parts) > 2 and parts[1] not in CONFIG["features"])):
             continue
-        if path.suffix in {".py", ".json", ".js", ".css", ".html"} and path.is_file():
+        if path.suffix in {".py", ".json", ".ts", ".css", ".html"} and path.is_file():
             h.update(path.relative_to(APP).as_posix().encode())
             h.update(path.read_bytes())
     return h.hexdigest()

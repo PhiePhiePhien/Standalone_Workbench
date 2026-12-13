@@ -1,123 +1,167 @@
 # Standalone Workbench
 
-**日本語** · [English](README.en.md)
+**English** · [日本語](README.ja.md)
 
-Python で独立した処理を作り、GUI・CLI・MCP から同じ操作を呼び出すためのひな形である。単独で起動できる初回案内と、二つの処理が Publish/Subscribe 方式で結果を受け渡す例を含む。
+Standalone Workbench is a Python application template for running the same operations through a GUI, a CLI, and MCP. It includes a first-run guide that works on its own and an example in which two independent processes exchange results through publish/subscribe messaging.
 
-## 初回起動
+## First launch
 
-Windows では作業場所をこの README のある階層にして実行する。
+Run these commands from the directory containing this README.
+
+On Windows, open PowerShell and run the launcher.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\bin\pipe.ps1 start
+.\bin\pipe.cmd start
 ```
 
-macOS と Linux では次のように起動する。
+On macOS or Linux, use Bash.
 
 ```sh
 bash bin/pipe.sh start
 ```
 
-初回のみ [runtime.yaml](runtime.yaml) の配布先から Python を取得し、SHA-256 を照合してから `runtime/` に展開する。既存の Python、pip、Node.js は使わない。以後、同じ版があれば取得を省く。GUI には端末にある Web 閲覧用の環境を使う。
+On first launch, the launcher downloads Python from the URL in [runtime.yaml](runtime.yaml), verifies the SHA-256 digest, and extracts it under `runtime/`. The GUI also uses the project’s own Node.js and TypeScript compiler. It checks [ui.ts](app/web/ui.ts) in strict mode and writes browser JavaScript under `runtime/web/`. Subsequent launches reuse the build unless the source or settings change. No system installation of Python, pip, Node.js, or TypeScript is required.
 
-1. 「はじめての操作」で本文を変更して「実行」を押す。応答には入力、結果、実行を識別する `command_id`、次に使える操作が含まれる。
-2. 「入力を保存」を押し、別の入口から `cli active` または MCP の `workbench.active` を実行する。同じ共有先の GUI に結果が表示される。
-3. 「入力不備を試す」で、保存済みの入力を変えずに検査結果を確認する。実行例を `bug` にして実行すると、例外の種類と発生箇所を確認できる。通常の例は `normal` である。
-4. 「試験」を選び、`welcome` のまま実行すると、空の一時領域で初回案内の表示を検査する。
+The GUI labels are in Japanese. The steps below pair the labels you see with their English meanings.
 
-以下の PowerShell 例では `powershell -NoProfile -ExecutionPolicy Bypass -File .\bin\pipe.ps1` を `.\bin\pipe.ps1` と略記する。macOS と Linux では同じ引数を `bash bin/pipe.sh` に渡す。
+1. In **はじめての操作** (Getting started), edit the text and click **実行** (Run). The response shows the input, the result, a unique `command_id` for the run, and the available next actions.
+2. Click **入力を保存** (Save input). Run `cli active` from the CLI or call `workbench.active` through MCP. The result appears in the GUI for the same session.
+3. Click **入力不備を試す** (Try invalid input) to see a validation error without changing the saved input. To see an exception type and its location, set **実行例** (Scenario) to `bug` and click **実行** (Run). Select `normal` to return to the regular example.
+4. Select **試験** (Tests), leave `welcome` selected, and click **実行** (Run). The test checks the first-run guide in an empty temporary directory.
 
-## 独立した二つの GUI と CLI
+On Windows, `bin\pipe.cmd` invokes `bin\lib\pipe.ps1`. On macOS and Linux, pass the same arguments to `bash bin/pipe.sh`.
 
-それぞれに専用の待受先、認証情報、入力、履歴、発行記録、受信記録がある。共通の初回画面を起動する必要はない。
+## Run standalone development tools
 
-```powershell
-.\bin\pipe.ps1 unit editor start
-.\bin\pipe.ps1 unit counter start
-```
-
-- [editor](app/units/editor.json) で本文を変換すると、結果を `document.converted` に発行する。
-- [counter](app/units/counter.json) では「購読した結果」に届いた本文を「入力欄に反映」で読み込み、「実行」で集計する。結果を `document.counted` に発行する。
-- editor 側の「購読した結果」に集計値が表示される。受信しただけでは処理を実行しない。
-
-同じ操作を CLI から実行できる。`unit` を指定して `run` の後の操作名を省略すると、その定義の先頭の操作を実行する。受信は非同期なので、反映前なら `inbox` を再度読む。
+The `tool` command runs independently of the workbench and Python Build Standalone (PBS). Use `tool list` to see the available commands without downloading anything. Arguments after the tool name go directly to that tool.
 
 ```powershell
-.\bin\pipe.ps1 unit editor discover
-.\bin\pipe.ps1 unit editor run --prop text=Example
-.\bin\pipe.ps1 unit counter cli inbox
-.\bin\pipe.ps1 unit counter run --prop text=EXAMPLE
-.\bin\pipe.ps1 unit editor cli inbox
+.\bin\pipe.cmd tool list
+.\bin\pipe.cmd tool node -p "3 * 7"
+.\bin\pipe.cmd tool npm --version
+.\bin\pipe.cmd tool tsc --project app/web --noEmit
+.\bin\pipe.cmd tool uv --version
+.\bin\pipe.cmd tool pixi --version
+.\bin\pipe.cmd tool rg --version
 ```
 
-購読側を停止したまま、他方から発行できる。再起動時には未受信分の取得を再開する。停止した画面は新しい起動 URL で開き直す。
+### Commands and distributions
+
+| Commands | Distribution |
+| --- | --- |
+| `node`, `npm`, `npx` | [Node.js 22.23.1](https://nodejs.org/download/release/v22.23.1/) |
+| `tsc` | [TypeScript 5.9.3](https://www.npmjs.com/package/typescript/v/5.9.3) |
+| `uv`, `uvx` | [astral-sh/uv 0.13.5](https://github.com/astral-sh/uv/releases/tag/0.13.5) |
+| `pixi` | [prefix-dev/pixi 0.84.2](https://github.com/prefix-dev/pixi/releases/tag/v0.84.2) |
+| `git`, `cmake`, `ninja`, `rg`, `pkg-config`, `ffmpeg` | [conda-forge](https://conda.anaconda.org/conda-forge/) via Pixi |
+
+Pixi fetches each tool separately. The `rg` command comes from the `ripgrep` package.
+
+[runtime.yaml](runtime.yaml) holds the URLs and SHA-256 digests for Node.js, TypeScript, uv, and Pixi. On first use, the launcher verifies the requested distribution, extracts it under `runtime/tools/`, and reuses it on subsequent runs. Pixi resolves the additional packages on first use, so their versions and availability depend on the platform and the date of installation. It caches them under `runtime/cache/`. The launcher records their locations relative to that cache so prepared commands can run after a move without contacting the package channel. Downloads use the same `proxy.yaml` settings as the workbench.
+
+## Two independent units, each with a GUI and CLI
+
+Each unit has its own listening address, credentials, saved input, execution history, and records of published and received messages. You can start either unit without launching the first-run guide.
 
 ```powershell
-.\bin\pipe.ps1 unit counter resident stop
-.\bin\pipe.ps1 unit editor run --prop text=second
-.\bin\pipe.ps1 unit counter start
+.\bin\pipe.cmd unit editor start
+.\bin\pipe.cmd unit counter start
 ```
 
-## 操作の発見と診断
+- In [editor](app/units/editor.json), convert the text. The editor publishes the result to `document.converted`.
+- In [counter](app/units/counter.json), find the text under **購読した結果** (Received results). Click **入力欄に反映** (Use as input), then **実行** (Run) to count the characters. The counter publishes the result to `document.counted`.
+- The counts appear under **購読した結果** in the editor. Receiving a message does not automatically run an operation.
+
+You can also use the CLI. When you specify a unit and omit the operation name after `run`, the launcher uses the first operation in that unit’s definition. Delivery is asynchronous. If the result has not arrived yet, check `inbox` again.
 
 ```powershell
-.\bin\pipe.ps1 guide
-.\bin\pipe.ps1 discover
-.\bin\pipe.ps1 discover text.convert
-.\bin\pipe.ps1 cli save text.convert --prop text=Sample --session demo
-.\bin\pipe.ps1 cli active --session demo --command-id sample-1
-.\bin\pipe.ps1 cli receipt sample-1 --session demo
-.\bin\pipe.ps1 cli state --session demo
-.\bin\pipe.ps1 debug text.convert
-.\bin\pipe.ps1 resident status
-.\bin\pipe.ps1 resident stop
+.\bin\pipe.cmd unit editor discover
+.\bin\pipe.cmd unit editor run --prop text=Example
+.\bin\pipe.cmd unit counter cli inbox
+.\bin\pipe.cmd unit counter run --prop text=EXAMPLE
+.\bin\pipe.cmd unit editor cli inbox
 ```
 
-`guide` と `discover` は処理を実行しない。`debug` は操作の定義を読み込めない場合にも診断手順を返す。通信が途切れた場合は、同じ共有先と `command_id` で結果を照会する。応答の `summary.agent_guidance.next_actions` に CLI の引数と MCP の呼出し例がある。終了値は成功が 0、処理の失敗が 1、入力の不備が 2、接続障害などが 3 である。
+The publisher can keep publishing while the subscriber is stopped. When the subscriber restarts, it resumes retrieving messages it missed. Reopen the restarted unit’s GUI using its new launch URL.
+
+```powershell
+.\bin\pipe.cmd unit counter resident stop
+.\bin\pipe.cmd unit editor run --prop text=second
+.\bin\pipe.cmd unit counter start
+```
+
+## Operation discovery and diagnostics
+
+```powershell
+.\bin\pipe.cmd guide
+.\bin\pipe.cmd discover
+.\bin\pipe.cmd discover text.convert
+.\bin\pipe.cmd cli save text.convert --prop text=Sample --session demo
+.\bin\pipe.cmd cli active --session demo --command-id sample-1
+.\bin\pipe.cmd cli receipt sample-1 --session demo
+.\bin\pipe.cmd cli state --session demo
+.\bin\pipe.cmd debug text.convert
+.\bin\pipe.cmd resident status
+.\bin\pipe.cmd resident stop
+```
+
+`guide` and `discover` do not execute operations. `debug` returns troubleshooting steps even if it cannot load the operation definitions. If the connection drops, look up the result with the original session and `command_id`. The response includes CLI arguments and MCP call examples in `summary.agent_guidance.next_actions`.
+
+The CLI exits with code 0 on success, 1 if the operation fails, 2 for invalid input, and 3 for connection or related errors.
 
 ## MCP
 
-stdio で起動する。次は Windows での設定例である。実際の配置先に合わせて絶対経路を変更する。共通画面用には `"unit", "editor",` の二つの引数を除く。counter 用には `editor` を `counter` に置き換える。
+The MCP server uses stdio. On Windows, the MCP host invokes `bin/lib/pipe.ps1` directly through PowerShell. Set the MCP host’s working directory to the repository root so the relative path resolves correctly. For the main workbench, remove the two arguments `"unit", "editor"`. For the counter, replace `editor` with `counter`.
 
 ```json
 {
   "mcpServers": {
     "editor": {
       "command": "powershell.exe",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:/work/Standalone_Workbench/bin/pipe.ps1", "unit", "editor", "mcp"]
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "./bin/lib/pipe.ps1", "unit", "editor", "mcp"]
     }
   }
 }
 ```
 
-macOS と Linux では `command` を `bash`、`args` を `["/path/to/bin/pipe.sh", "unit", "editor", "mcp"]` とする。`tools/list` で操作を取得する。`workbench.guide` は操作案内、`workbench.debug` は診断手順、`workbench.state` は入力と実行履歴、`workbench.inbox` は購読した結果を返す。`workbench.receipt` には実行時の `command_id` を渡す。
+On macOS and Linux, set `command` to `bash` and `args` to `["./bin/pipe.sh", "unit", "editor", "mcp"]`.
 
-## 試験
+Use `tools/list` to discover operations. `workbench.guide` returns usage instructions, `workbench.debug` returns diagnostic steps, `workbench.state` returns saved input and execution history, and `workbench.inbox` returns messages received through subscriptions. To retrieve a specific result, pass the original `command_id` to `workbench.receipt`.
 
-引数なしの場合は初回案内だけを検査する。追加する試験項目と実行範囲は開発者と Agent が決める。
+## Moving the workbench
+
+Stop the main resident and each running unit with `resident stop` before moving the directory. Move the entire directory, including `runtime/` and any local `proxy.yaml`, to a machine with the same OS and architecture. Run the launcher from its new location. It resolves files relative to the launcher, regardless of your current directory. Reopen the GUI with the new launch URL. For MCP, launch the host from the new root or set its working directory there. The example paths stay the same. If you set `WORKBENCH_HOME` to a relative path, it resolves from the repository root.
+
+## Tests
+
+Test launchers live under `tests/`. With no arguments, the test launcher checks only the first-run guide. Developers and agents decide which additional tests to define and run.
 
 ```powershell
-.\bin\test.ps1
-.\bin\test.ps1 full
+.\tests\test.ps1
+.\tests\test.ps1 full
 ```
 
-macOS と Linux では `bash bin/test.sh` を使う。共通の GUI・CLI・MCP では `checks.run` の `suite` で同じ範囲を選べる。
+On Windows, `.\bin\pipe.cmd test` also runs the same suite. On macOS and Linux, use `bash tests/test.sh`. In the main workbench, the GUI, CLI, and MCP all expose the same suites through the `suite` parameter of `checks.run`.
 
-| 範囲 | 内容 |
+| Suite | What it checks |
 | --- | --- |
-| `welcome` | 初回の HTML、操作定義、入力例、描画後の案内と入力欄 |
-| `fast` | 入力検査、診断、結果照会、重複実行の抑止 |
-| `integration` | fast に加え、入口間の連携、機能の差し替え、強制終了と再接続 |
-| `quality` | 依存関係、取得先、SHA-256 の書式、proxy 設定の継承 |
-| `full` | 全件 |
+| `welcome` | Initial HTML, operation definitions, sample input, and the guide and input fields after rendering |
+| `fast` | Input validation, diagnostics, result lookup, and duplicate execution prevention |
+| `integration` | The fast suite plus interaction across interfaces, feature replacement, forced process termination, and reconnection |
+| `quality` | Dependencies, download URLs, SHA-256 digest format, inherited proxy settings, and offline tool startup after a move |
+| `full` | All tests |
 
-Edge、Chrome、Chromium が見つからない環境では描画試験を `skipped` に記録する。合否は `ok`、個別の結果は `passed`、`failures`、`skipped` に記録する。試験用の状態は一時領域に作る。実行中の GUI から試験した場合は、その試験の結果だけが通常の実行履歴に残る。
+If Edge, Chrome, and Chromium are all unavailable, the runner records the rendering test as `skipped`. The report gives the overall result in `ok` and individual outcomes in `passed`, `failures`, and `skipped`. Tests use temporary storage. When you start a test from the running GUI, only the test report appears in the regular execution history.
 
-## 取得先と通信設定
+## Runtime downloads and network settings
 
-- Windows x64・ARM64、macOS x64・ARM64、Linux glibc x64・ARM64 の取得先と SHA-256 は [runtime.yaml](runtime.yaml) にある。Windows では PowerShell 5.1 以降と tar、macOS と Linux では Bash、curl、tar、sha256sum または shasum を使う。Windows で除外先から取得する場合は curl.exe を使う。
-- [proxy.example.yaml](proxy.example.yaml) を `proxy.yaml` として複製する。空欄は起動元の設定を引き継ぐ。`HTTP_PROXY` と `HTTPS_PROXY` の指定値は起動中の処理に反映し、`NO_PROXY` は起動元の除外先と端末内の通信先に追記する。設定は一行に一つの `名前: 値` で記述する。利用者や OS の設定は書き換えない。
-- `runtime/` と `proxy.yaml` は Git の追跡対象外である。`start --no-browser` が返す URL には接続用の秘密値が含まれる。URL と `resident.json` は共有しない。待受先は `127.0.0.1` に限定している。
-- 無操作で既定 900 秒後に終了する。GUI を開いている間は表示の更新が続く。停止は `resident stop`、定義や実装の変更後は `resident restart` を使う。
+- [runtime.yaml](runtime.yaml) lists download URLs and SHA-256 digests for x64 and ARM64 builds on Windows, macOS, and Linux with glibc. Windows uses PowerShell 5.1 or later and tar. Downloads that bypass the proxy on Windows use curl.exe. macOS and Linux use Bash, curl, tar, and either sha256sum or shasum.
+- Copy [proxy.example.yaml](proxy.example.yaml) to `proxy.yaml`. Blank values inherit the launch environment. Values for `HTTP_PROXY` and `HTTPS_PROXY` apply to the launcher and its child processes. The launcher merges `NO_PROXY` with inherited exclusions and local addresses. Write one `name: value` pair per line. The launcher leaves user and operating system settings unchanged.
+- Git ignores `runtime/` and `proxy.yaml`. The URL returned by `start --no-browser` contains an access token. Keep that URL and `resident.json` private. Each process listens only on `127.0.0.1`.
+- The resident process exits after 900 seconds of inactivity by default. An open GUI continues to request updates. Use `resident stop` to stop the process and `resident restart` after changing definitions or code.
 
-[設計と機能の追加方法](docs/design.md) ・ [Agent の操作手順](AGENTS.md)
+[Design and adding features (Japanese)](docs/design.md) · [Agent instructions (Japanese)](AGENTS.md)
+
+## License
+
+Standalone Workbench is licensed under the [Apache License, Version 2.0](LICENSE). Third-party software downloaded separately remains subject to its own license terms.

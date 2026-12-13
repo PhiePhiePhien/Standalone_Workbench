@@ -81,10 +81,10 @@ def double(n):
 ```
 
 ```powershell
-.\bin\pipe.ps1 unit math discover
-.\bin\pipe.ps1 unit math run --prop n=3
-.\bin\pipe.ps1 unit math start
-.\bin\pipe.ps1 unit math mcp
+.\bin\pipe.cmd unit math discover
+.\bin\pipe.cmd unit math run --prop n=3
+.\bin\pipe.cmd unit math start
+.\bin\pipe.cmd unit math mcp
 ```
 
 購読側の `subscribe` に `"math": ["integer.doubled"]` を追加し、その購読側を再起動する。追加前にすでに読み進めた発行元の番号までは遡らない。

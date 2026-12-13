@@ -1,42 +1,63 @@
-"use strict";
-const $ = id => document.getElementById(id);
-const key = location.hash.slice(1) || sessionStorage.getItem("key");
+type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+function $(id: "session"): HTMLInputElement;
+function $(id: "op"): HTMLSelectElement;
+function $(id: `prop-${string}`): Control;
+function $(id: string): HTMLElement;
+function $(id: string): HTMLElement {
+  const node = document.getElementById(id);
+  if (!node) throw Error("Missing element: " + id);
+  return node;
+}
+function element(selector: string): HTMLElement {
+  const node = document.querySelector<HTMLElement>(selector);
+  if (!node) throw Error("Missing element: " + selector);
+  return node;
+}
+const key = location.hash.slice(1) || sessionStorage.getItem("key") || "";
 if (location.hash) {
   sessionStorage.setItem("key", key);
   history.replaceState(null, "", "/");
 }
 let prefix = navigator.platform.startsWith("Win")
-  ? "powershell -NoProfile -ExecutionPolicy Bypass -File .\\bin\\pipe.ps1 " : "bash bin/pipe.sh ";
-let entries, state, latest, viewingHistory = false, received;
+  ? ".\\bin\\pipe.cmd " : "bash bin/pipe.sh ";
+let entries: Catalog;
+let state: WorkbenchState;
+let latest: string | undefined;
+let received: string | undefined;
+let viewingHistory = false;
 const session = () => $("session").value;
 const operation = () => $("op").value;
-const add = (tag, text, parent = $("result")) => {
+const add = <K extends keyof HTMLElementTagNameMap>(tag: K, text: string, parent = $("result")) => {
   const el = document.createElement(tag);
   el.textContent = text;
   parent.append(el);
   return el;
 };
-const json = object => JSON.stringify(object, null, 2);
+const json = (object: unknown) => JSON.stringify(object, null, 2);
 
-async function api(action, extra = {}) {
+async function api<A extends keyof Replies>(action: A, extra: object = {}): Promise<Replies[A]> {
   const reply = await fetch("/api/gui", {
     method: "POST", headers: {"Content-Type": "application/json", Authorization: "Bearer " + key},
     body: JSON.stringify({action, session: session(), ...extra})
   });
   if (!reply.ok) throw Error("接続できません。start で画面を開き直してください。");
-  return reply.json();
+  const payload = await reply.json() as Replies[A] & {error?: Diagnostic};
+  if (payload.error && !["run", "validate", "save"].includes(action)) {
+    throw Error(payload.error.message);
+  }
+  return payload;
 }
 
-function showError(error) {
+function showError(error: unknown) {
   $("notice").hidden = false;
-  $("notice").textContent = error.message;
+  $("notice").textContent = error instanceof Error ? error.message : String(error);
 }
-function panel(title) {
+function panel(title: string) {
   viewingHistory = title === "履歴";
   $("heading").textContent = title;
   $("result").replaceChildren();
 }
-function render(result) {
+function render(result: Result) {
   panel(result.error ? "診断結果" : result.draft ? "入力を保存しました" : "実行結果");
   if (result.command_id) add("code", result.source + " · " + result.command_id);
   if (result.error) {
@@ -61,17 +82,17 @@ function form(values = entries[operation()].example) {
     const el = add(field.enum || field.type === "boolean" ? "select" :
       field.type === "integer" ? "input" : "textarea", "", $("fields"));
     label.htmlFor = el.id = "prop-" + name;
-    if (el.tagName === "SELECT") {
-      for (const option of field.enum || [true, false]) el.add(new Option(option, option));
-    } else if (field.type === "integer") el.type = "number";
-    el.value = values[name] ?? field.default ?? "";
+    if (el instanceof HTMLSelectElement) {
+      for (const option of field.enum || [true, false]) el.add(new Option(String(option), String(option)));
+    } else if (el instanceof HTMLInputElement) el.type = "number";
+    el.value = String(values[name] ?? field.default ?? "");
   }
 }
-function props() {
+function props(): Props {
   const fields = entries[operation()].inputSchema.properties;
   return Object.fromEntries(Object.entries(fields).map(([name, field]) => {
-    const value = $("prop-" + name).value;
-    return [name, field.type === "string" ? value : value === "" ? null : JSON.parse(value)];
+    const value = $(`prop-${name}`).value;
+    return [name, field.type === "string" ? value : value === "" ? null : field.type === "boolean" ? value === "true" : Number(value)];
   }));
 }
 function showHistory() {
@@ -87,7 +108,6 @@ async function refresh(initial = false) {
   const selected = session();
   const data = await api("state");
   if (selected !== session()) return;
-  if (data.error) return render(data);
   state = data;
   const last = state.history[0];
   if (last && (initial || latest !== last.command_id)) {
@@ -112,7 +132,10 @@ async function refresh(initial = false) {
       add("summary", event.publisher + " · " + event.topic + " · #" + event.seq, box);
       add("pre", json(event.payload), box);
       const fields = entries[operation()].inputSchema.properties;
-      const values = Object.entries(event.payload ?? {}).filter(([key]) => Object.hasOwn(fields, key));
+      const values = Object.entries(event.payload ?? {}).filter(([key, value]) => {
+        const field = fields[key];
+        return field && (field.type === "integer" ? Number.isInteger(value) : typeof value === field.type);
+      });
       if (values.length) {
         const button = add("button", "入力欄に反映", box);
         button.onclick = () => form({...props(), ...Object.fromEntries(values)});
@@ -120,16 +143,19 @@ async function refresh(initial = false) {
     });
   }
 }
-function on(id, task, event = "click") {
-  $(id).addEventListener(event, async () => {
+function on(id: string, task: () => void | Promise<void>, event = "click") {
+  const control = $(id);
+  if (!(control instanceof HTMLButtonElement || control instanceof HTMLInputElement ||
+        control instanceof HTMLSelectElement)) throw Error("Invalid control: " + id);
+  control.addEventListener(event, async () => {
     $("notice").hidden = true;
-    $(id).disabled = true;
+    control.disabled = true;
     try { await task(); } catch (e) { showError(e); }
-    finally { $(id).disabled = false; }
+    finally { control.disabled = false; }
   });
 }
-async function submit(action) {
-  const request = {operation: operation(), props: props()};
+async function submit(action: OperationAction) {
+  const request: Submission = {operation: operation(), props: props()};
   if (action === "run") request.command_id = crypto.randomUUID();
   if (action === "validate") request.props = {"/invalid": true};
   try {
@@ -150,8 +176,8 @@ async function boot() {
   if (config.name) {
     prefix += "unit " + config.name + " ";
     document.title = config.unit.title + " | Workbench";
-    document.querySelector("h1").textContent = config.unit.title;
-    document.querySelector(".label").textContent = "UNIT / " + config.name;
+    element("h1").textContent = config.unit.title;
+    element(".label").textContent = "UNIT / " + config.name;
     $("welcome").hidden = true;
     $("subscription").hidden = false;
     $("topics").textContent = Object.values(config.unit.subscribe).flat().join(" · ");
@@ -184,7 +210,7 @@ async function boot() {
   });
   for (const [id, entry] of Object.entries(entries)) {
     if (!entry.shortcut) continue;
-    const button = add("button", entry.title, document.querySelector(".bar"));
+    const button = add("button", entry.title, element(".bar"));
     button.onclick = () => { $("op").value = id; form(); $("run").focus(); };
   }
   on("help", async () => {

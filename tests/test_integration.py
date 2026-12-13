@@ -7,6 +7,7 @@ import unittest
 
 from app import connection
 from app.catalog import APP
+from app.web_build import compile_web
 
 
 def launch(*args, stdin=""):
@@ -25,6 +26,7 @@ class Integration(unittest.TestCase):
         self.info = connection.connect()
 
     def test_loopback(self):
+        compile_web()
         for method, path, headers, status in [
             ("GET", "/", {}, 200), ("GET", "/ui.js", {}, 200),
             ("GET", "/resident.json", {}, 404), ("POST", "/api/gui", {}, 403),

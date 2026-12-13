@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from app.catalog import APP
 from app.connection import HOME, HOST, INFO, address, fingerprint
 from app.assembly import build
-from app import pubsub
+from app import pubsub, web_build
 
 ASSETS = {"/": ("index.html", "text/html"), "/ui.js": ("ui.js", "text/javascript"),
           "/style.css": ("style.css", "text/css")}
@@ -46,7 +46,10 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local() or self.path not in ASSETS:
             return self.respond({}, 404)
         name, mime = ASSETS[self.path]
-        self.respond((APP / "web" / name).read_bytes(), mime=mime)
+        base = web_build.output() if name == "ui.js" else APP / "web"
+        if not (base / name).is_file():
+            return self.respond({}, 404)
+        self.respond((base / name).read_bytes(), mime=mime)
 
     def do_POST(self):
         server = self.server
