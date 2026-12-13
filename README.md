@@ -2,19 +2,31 @@
 
 **English** · [日本語](README.ja.md)
 
-Standalone Workbench is a Python application template for people and agents working together on the same machine. You can save an input in the GUI, have an agent run it through MCP, and inspect the result from the CLI or the original screen.
+Standalone Workbench is a Python application template for people and AI agents who develop and test software together on the same machine.
 
 ## Why Standalone Workbench exists
 
-When a script grows into an application, people and agents need consistent results across interfaces. They also need to keep working when a related tool stops. Workbench shares the implementation of each operation across interfaces and lets you run loosely coupled operations in separate processes.
+### Use loose coupling to limit what an agent needs to understand and change
 
-**Define each operation once.** Separate implementations for the GUI, CLI, and MCP can disagree about valid inputs or produce different results. All three use the same [operation definitions and Python functions](app/features/). Within a unit and session, they also share saved inputs and execution history. You can replace the example operations without rewriting each interface.
+When features depend on each other’s internals, even a small edit can require an agent to read several implementations, trace the effects of the change, and update related code. The more of the application the agent has to consider, the more work each change takes.
 
-**Limit the impact of a failure.** If the character counter stops, you can still edit text. The [editor and counter](app/units/) run as independent units, each with its own process, GUI, CLI, MCP endpoint, and storage. They exchange results through publish/subscribe messaging. The editor publishes converted text without waiting for the counter. When the counter restarts, it reads missed results from the editor’s retained history. Operations in the same process stop together.
+The [editor and character counter](app/units/) illustrate how to keep changes local. Each runs in its own process with its own GUI, CLI, MCP endpoint, and storage. They exchange results through publish/subscribe messaging. As long as the message fields and their meanings stay the same, an agent can change the counting rules without touching the editor. If the counter stops, editing can continue. When the counter restarts, it retrieves missed results from the editor’s retained history.
 
-**Keep the runtime with the project.** A tool that relies on one machine’s installed software or absolute paths can break when moved. Workbench resolves paths from the launcher, records download URLs and SHA-256 digests in [runtime.yaml](runtime.yaml), and shares local proxy settings across downloads. Pixi fetches optional tools such as Git and FFmpeg on demand, so running the first example does not require installing the entire toolset.
+### Give people and agents the same view through the GUI, CLI, and MCP
 
-**Show people and agents what to do next.** The first-run guide lets you try invalid input and trigger an exception. In the first case, Workbench shows a valid example. In the second, it identifies where the exception occurred. If a connection drops, you can look up the result by `command_id` before deciding whether to retry. The [default test](tests/test_welcome.py) checks that a new user can see the guide and its input field. Developers and agents choose further tests for the operations they add.
+If the input on your screen differs from what an agent ran, you can be discussing the same operation and still disagree about the result. All three interfaces share the same [operation definitions and implementations](app/features/). Within a unit and session, they also share saved inputs and execution history.
+
+For example, you can save input in the GUI, have an agent run it through MCP, and see the result on the original screen. If an exception occurs, you can both see where it happened. If the connection drops, you can use the same `command_id` to look up the recorded result.
+
+### Use automated tests to support human review
+
+An AI agent can write code faster than a person can check it. By the time someone spots a regression, several more changes may have landed. Automated tests let people and agents repeat the same checks under the same conditions after each change. The [default test](tests/test_welcome.py) checks that the guide and input field appear on first launch. Developers and agents decide which additional tests to write and run.
+
+### Use standalone runtimes to protect existing environments
+
+When an agent changes a shared environment for one task, other applications can stop working. For example, upgrading a dependency in a shared Python environment can break a program that requires the older version. Workbench keeps its own Python and Node.js distributions under `runtime/` so setup can leave the machine’s existing runtimes alone.
+
+[runtime.yaml](runtime.yaml) lists URLs and SHA-256 digests for direct downloads. Downloads share the same proxy settings. Pixi fetches optional tools such as Git and FFmpeg on demand. The launcher resolves paths relative to its location, so you can move the prepared environment with the project between machines with the same OS and CPU architecture.
 
 ## First launch
 
