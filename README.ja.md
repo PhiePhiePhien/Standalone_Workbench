@@ -18,7 +18,9 @@ macOS と Linux では次のように起動する。
 bash bin/pipe.sh start
 ```
 
-初回は [runtime.yaml](runtime.yaml) の配布先から Python を取得し、SHA-256 を照合して `runtime/` に展開する。GUI の起動時には専用の Node.js と TypeScript も用意する。[ui.ts](app/web/ui.ts) に厳密な型検査を行い、画面表示用の JavaScript を `runtime/web/` に生成する。実装や設定に変更がなければ生成済みのものを再利用する。端末への Python、pip、Node.js、TypeScript の事前導入は不要である。
+初回起動時に、Workbench は [Python Build Standalone](https://github.com/astral-sh/python-build-standalone) から [CPython 3.12.16（20261211 版）](https://github.com/astral-sh/python-build-standalone/releases/tag/20261211) を取得する。実行環境に応じて [runtime.yaml](runtime.yaml) から取得先の URL を選び、取得した配布物の SHA-256 を照合して `runtime/` に展開する。
+
+GUI の起動時には専用の Node.js と TypeScript も用意する。[ui.ts](app/web/ui.ts) に厳密な型検査を行い、画面表示用の JavaScript を `runtime/web/` に生成する。実装や設定に変更がなければ生成済みのものを再利用する。端末への Python、pip、Node.js、TypeScript の事前導入は不要である。
 
 1. 「はじめての操作」で本文を変更して「実行」を押す。応答には入力、結果、実行を識別する `command_id`、次に使える操作が含まれる。
 2. 「入力を保存」を押し、別の入口から `cli active` または MCP の `workbench.active` を実行する。同じ共有先の GUI に結果が表示される。
@@ -45,6 +47,7 @@ Windows では `bin\pipe.cmd` が `bin\lib\pipe.ps1` を呼び出す。macOS と
 
 | 実行名 | 配布元 |
 | --- | --- |
+| Workbench 本体 | [Python Build Standalone](https://github.com/astral-sh/python-build-standalone) · [CPython 3.12.16（20261211 版）](https://github.com/astral-sh/python-build-standalone/releases/tag/20261211) |
 | `node`, `npm`, `npx` | [Node.js 22.23.1](https://nodejs.org/download/release/v22.23.1/) |
 | `tsc` | [TypeScript 5.9.3](https://www.npmjs.com/package/typescript/v/5.9.3) |
 | `uv`, `uvx` | [astral-sh/uv 0.13.5](https://github.com/astral-sh/uv/releases/tag/0.13.5) |

@@ -20,7 +20,9 @@ On macOS or Linux, use Bash.
 bash bin/pipe.sh start
 ```
 
-On first launch, the launcher downloads Python from the URL in [runtime.yaml](runtime.yaml), verifies the SHA-256 digest, and extracts it under `runtime/`. The GUI also uses the project’s own Node.js and TypeScript compiler. It checks [ui.ts](app/web/ui.ts) in strict mode and writes browser JavaScript under `runtime/web/`. Subsequent launches reuse the build unless the source or settings change. No system installation of Python, pip, Node.js, or TypeScript is required.
+On first launch, Workbench downloads [CPython 3.12.16 (build 20261211)](https://github.com/astral-sh/python-build-standalone/releases/tag/20261211) from [Python Build Standalone](https://github.com/astral-sh/python-build-standalone). It selects the URL for your platform from [runtime.yaml](runtime.yaml), verifies the SHA-256 digest, and extracts Python under `runtime/`.
+
+The GUI also uses the project’s own Node.js and TypeScript compiler. It checks [ui.ts](app/web/ui.ts) in strict mode and writes browser JavaScript under `runtime/web/`. Subsequent launches reuse the build unless the source or settings change. No system installation of Python, pip, Node.js, or TypeScript is required.
 
 The GUI labels are in Japanese. The steps below pair the labels you see with their English meanings.
 
@@ -49,6 +51,7 @@ The `tool` command runs independently of the workbench and Python Build Standalo
 
 | Commands | Distribution |
 | --- | --- |
+| Workbench itself | [Python Build Standalone](https://github.com/astral-sh/python-build-standalone) · [CPython 3.12.16 (build 20261211)](https://github.com/astral-sh/python-build-standalone/releases/tag/20261211) |
 | `node`, `npm`, `npx` | [Node.js 22.23.1](https://nodejs.org/download/release/v22.23.1/) |
 | `tsc` | [TypeScript 5.9.3](https://www.npmjs.com/package/typescript/v/5.9.3) |
 | `uv`, `uvx` | [astral-sh/uv 0.13.5](https://github.com/astral-sh/uv/releases/tag/0.13.5) |
