@@ -2,7 +2,19 @@
 
 **English** · [日本語](README.ja.md)
 
-Standalone Workbench is a Python application template for running the same operations through a GUI, a CLI, and MCP. It includes a first-run guide that works on its own and an example in which two independent processes exchange results through publish/subscribe messaging.
+Standalone Workbench is a Python application template for people and agents working together on the same machine. You can save an input in the GUI, have an agent run it through MCP, and inspect the result from the CLI or the original screen.
+
+## Why Standalone Workbench exists
+
+When a script grows into an application, people and agents need consistent results across interfaces. They also need to keep working when a related tool stops. Workbench shares the implementation of each operation across interfaces and lets you run loosely coupled operations in separate processes.
+
+**Define each operation once.** Separate implementations for the GUI, CLI, and MCP can disagree about valid inputs or produce different results. All three use the same [operation definitions and Python functions](app/features/). Within a unit and session, they also share saved inputs and execution history. You can replace the example operations without rewriting each interface.
+
+**Limit the impact of a failure.** If the character counter stops, you can still edit text. The [editor and counter](app/units/) run as independent units, each with its own process, GUI, CLI, MCP endpoint, and storage. They exchange results through publish/subscribe messaging. The editor publishes converted text without waiting for the counter. When the counter restarts, it reads missed results from the editor’s retained history. Operations in the same process stop together.
+
+**Keep the runtime with the project.** A tool that relies on one machine’s installed software or absolute paths can break when moved. Workbench resolves paths from the launcher, records download URLs and SHA-256 digests in [runtime.yaml](runtime.yaml), and shares local proxy settings across downloads. Pixi fetches optional tools such as Git and FFmpeg on demand, so running the first example does not require installing the entire toolset.
+
+**Show people and agents what to do next.** The first-run guide lets you try invalid input and trigger an exception. In the first case, Workbench shows a valid example. In the second, it identifies where the exception occurred. If a connection drops, you can look up the result by `command_id` before deciding whether to retry. The [default test](tests/test_welcome.py) checks that a new user can see the guide and its input field. Developers and agents choose further tests for the operations they add.
 
 ## First launch
 
